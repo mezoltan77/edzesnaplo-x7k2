@@ -146,13 +146,13 @@ function render(){
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox"></div>';
  h+='<div class="prev" id="sumBox"></div>';
- h+='<button class="primary" id="saveEx">Gyakorlat mentése</button></div>';
+ h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2>Mai edzés eddig</h2>';
   S.current.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>'});
   h+='</div>';
  }
- h+='<div class="frame"><button class="big" id="endBtn">Edzés vége</button><button id="cancelBtn" style="width:100%;margin-top:8px;color:#ef4444">Edzés megszakítása (kezdés törlése)</button></div>';
+ h+='<div class="frame"><button class="big" id="endBtn">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#ef4444">Edzés megszakítása (kezdés törlése)</button></div>';
  app.innerHTML=h;
  const exSel=document.getElementById('exSel'),setSel=document.getElementById('setSel');
  function drawReps(){
@@ -202,6 +202,19 @@ function render(){
   S.workouts.push(S.current);S.current=null;save();render();
  };
 }
+window.saveExercise=function(){
+ const exSel=document.getElementById('exSel');let name=exSel.value;
+ if(name==='__new'){name=document.getElementById('newName').value.trim();if(!name){alert('Írd be az új gyakorlat nevét.');return}if(!S.custom.includes(name))S.custom.push(name)}
+ const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
+ if(!sets.length){alert('Írj be legalább egy darabszámot a sorozat mezőbe.');return}
+ const unit=document.getElementById('unitSel').value;S.units[name]=unit;
+ S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
+ S.usage[name]=(S.usage[name]||0)+1;save();render();
+};
+window.cancelWorkout=function(btn){
+ if(btn.dataset.arm){S.current=null;save();render()}
+ else{btn.dataset.arm='1';btn.textContent='Biztos? Koppints újra a törléshez'}
+};
 render();
 document.getElementById('listBtn').onclick=()=>{view=view==='list'?'main':'list';render()};
 
