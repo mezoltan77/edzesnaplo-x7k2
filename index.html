@@ -144,7 +144,7 @@ function render(){
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox"></div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+[1,2,3,4,5].map(i=>'<input inputmode="numeric" type="text" placeholder="'+i+'." class="rep" style="display:'+(i<=selSets?'block':'none')+'">').join('')+'</div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  if(S.current.exercises.length){
@@ -160,8 +160,7 @@ function render(){
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   document.getElementById('unitSel').value=(name&&S.units[name])||'db';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
-  document.getElementById('repsBox').innerHTML=Array.from({length:selSets},(_,i)=>'<input inputmode="numeric" type="text" placeholder="'+(i+1)+'." class="rep">').join('');
-  document.querySelectorAll('.rep').forEach(inp=>inp.oninput=drawSum);
+  document.querySelectorAll('.rep').forEach((inp,i)=>{inp.style.display=i<selSets?'block':'none';inp.oninput=drawSum});
   drawSum();
  }
  function drawSum(){
@@ -188,7 +187,7 @@ function render(){
    if(!name){alert('Írd be az új gyakorlat nevét.');return}
    if(!S.custom.includes(name))S.custom.push(name);
   }
-  const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
+  const sets=[...document.querySelectorAll('.rep')].filter(i=>i.style.display!=='none').map(i=>parseInt(i.value)||0).filter(v=>v>0);
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
   const unit=document.getElementById('unitSel').value; S.units[name]=unit;
   S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
@@ -205,7 +204,7 @@ function render(){
 window.saveExercise=function(){
  const exSel=document.getElementById('exSel');let name=exSel.value;
  if(name==='__new'){name=document.getElementById('newName').value.trim();if(!name){alert('Írd be az új gyakorlat nevét.');return}if(!S.custom.includes(name))S.custom.push(name)}
- const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
+ const sets=[...document.querySelectorAll('.rep')].filter(i=>i.style.display!=='none').map(i=>parseInt(i.value)||0).filter(v=>v>0);
  if(!sets.length){alert('Írj be legalább egy darabszámot a sorozat mezőbe.');return}
  const unit=document.getElementById('unitSel').value;S.units[name]=unit;
  S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
