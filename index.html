@@ -45,7 +45,7 @@ function allExercises(){
  const list=[];
  PRESET.forEach(([g,items])=>items.forEach(n=>{if(!list.includes(n))list.push(n)}));
  S.custom.forEach(n=>{if(!list.includes(n))list.push(n)});
- return list.sort((a,b)=>((S.usage[b]||0)-(S.usage[a]||0))||a.localeCompare(b,'hu'));
+ return list.sort((a,b)=>((b===S.last)-(a===S.last))||((S.usage[b]||0)-(S.usage[a]||0))||a.localeCompare(b,'hu'));
 }
 function prevOf(name,side){
  for(let i=S.workouts.length-1;i>=0;i--){
@@ -157,7 +157,7 @@ function render(){
  const mins=Math.max(0,Math.round((Date.now()-S.current.start)/60000));
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
- h+='<div class="frame"><div class="sel"><select id="exSel">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select>';
+ h+='<div class="frame"><select id="exSel" style="width:100%;box-sizing:border-box;margin-bottom:8px">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select><div class="sel">';
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
@@ -207,7 +207,7 @@ function render(){
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
   const unit=document.getElementById('unitSel').value; S.units[name]=unit;
   S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
-  S.usage[name]=(S.usage[name]||0)+1;
+  S.usage[name]=(S.usage[name]||0)+1;S.last=name;
   save();render();
  };
  document.getElementById('cancelBtn').onclick=()=>{if(confirm('Törlöd a folyamatban lévő edzést?')){S.current=null;save();render()}};
@@ -240,7 +240,7 @@ window.saveExercise=function(){
  if(!sets.length){document.getElementById('sumBox').innerHTML='<span class="neg">Írj be legalább egy darabszámot!</span>';return}
  const unit=document.getElementById('unitSel').value;S.units[name]=unit;
  S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
- S.usage[name]=(S.usage[name]||0)+1;save();render();
+ S.usage[name]=(S.usage[name]||0)+1;S.last=name;save();render();
 };
 window.endWorkout=function(){
  if(S.current&&S.current.exercises.length){S.current.end=Date.now();S.workouts.push(S.current)}
