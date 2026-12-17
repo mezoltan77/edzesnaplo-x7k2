@@ -23,12 +23,6 @@ button{padding:11px;border-radius:8px;border:1px solid #334;background:#141b33;c
 <h1>Edzésnapló</h1>
 <div class="sub" id="datum"></div>
 <div id="app"></div>
-<div class="btns">
-<button id="listBtn" onclick="view=view==='list'?'main':'list';render()">Edzések</button>
-<button id="progBtn" onclick="view=view==='prog'?'main':'prog';render()">Gyakorlatok</button>
-<button id="csvBtn">CSV export</button>
-<button id="pdfBtn">PDF export</button>
-</div>
 <p class="note">Az adatok ezen a telefonon tárolódnak, offline is működik. Telepítés: nyisd meg Chrome-ban, ⋮ menü → „Telepítés és parancsikon”.</p>
 </main>
 <script>
@@ -60,7 +54,8 @@ function prevOf(name,side){
  }
  return null;
 }
-let selSets=3;let view='main';
+let selSets=3;let view='main';let delMode=false;
+const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Edzések</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div>';
 function groupedRows(exercises,workoutIdx){
  const groups=[],map={};
  exercises.forEach((e,idx)=>{
@@ -143,12 +138,14 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Edzés kezdete</button></div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Edzés kezdete</button></div>'+BTNS;
   if(S.workouts.length){
-   h+='<div class="frame hist"><h2>Előzmények</h2>';
+   h+='<div class="frame hist"><h2 style="color:#fff;font-size:18px">Előzmények</h2>';
+   h+='<div class="btns" style="margin-bottom:10px"><button onclick="delMode=!delMode;render()">Előzmények törlése</button><button onclick="deleteAllHistory(this)" style="color:#ef4444">Összes előzmény törlése</button></div>';
+   if(delMode)h+='<div class="btns" style="margin-bottom:10px"><button onclick="deleteSelectedDays()" style="color:#ef4444">Kijelölt napok törlése</button></div>';
    [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
     const mins=w.end?Math.round((w.end-w.start)/60000):0;
-    h+='<div class="row"><span>'+fmtD(w.start)+'</span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
+    h+='<div class="row"><span>'+(delMode?'<input type="checkbox" class="daySel" value="'+new Date(w.start).toDateString()+'"> ':'')+fmtD(w.start)+'</span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
     h+=groupedRows(w.exercises,i);
    });
    h+='</div>';
@@ -220,6 +217,16 @@ function render(){
   S.workouts.push(S.current);S.current=null;save();render();
  };
 }
+window.deleteAllHistory=function(btn){
+ if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='Biztos? Koppints újra';return}
+ S.workouts=[];delMode=false;save();render();
+};
+window.deleteSelectedDays=function(){
+ const days=[...document.querySelectorAll('.daySel:checked')].map(c=>c.value);
+ if(!days.length)return;
+ S.workouts=S.workouts.filter(w=>!days.includes(new Date(w.start).toDateString()));
+ delMode=false;save();render();
+};
 window.deleteEntry=function(wi,idx,btn){
  if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='Biztos?';return}
  if(wi===-1)S.current.exercises.splice(idx,1);
@@ -244,12 +251,11 @@ window.cancelWorkout=function(btn){
  else{btn.dataset.arm='1';btn.textContent='Biztos? Koppints újra a törléshez'}
 };
 render();
-document.getElementById('listBtn').onclick=()=>{view=view==='list'?'main':'list';render()};
 
 function download(name,content,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
 }
-document.getElementById('csvBtn').onclick=()=>{
+window.csvExport=function(){
  const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','oldal','mértékegység','sorozatok','ismétlések','összesen']];
  S.workouts.forEach(w=>{
   const d=new Date(w.start).toLocaleDateString('hu-HU');
@@ -257,7 +263,6 @@ document.getElementById('csvBtn').onclick=()=>{
  });
  download('edzesnaplo.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
 };
-document.getElementById('pdfBtn').onclick=()=>window.print();
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('sw.js').then(r=>r.update());
  let reloaded=false;
