@@ -64,15 +64,19 @@ let selSets=3;let view='main';
 function groupedRows(exercises){
  const groups=[],map={};
  exercises.forEach(e=>{
-  const label=e.name+(e.side?' ('+e.side+' oldal)':'');
-  if(!map[label]){map[label]=[];groups.push(label)}
-  map[label].push(e);
+  if(!map[e.name]){map[e.name]={};groups.push(e.name)}
+  const side=e.side||'';
+  if(!map[e.name][side])map[e.name][side]=[];
+  map[e.name][side].push(e);
  });
  let h='';
- groups.forEach(label=>{
-  h+='<div class="row"><span><b>'+label+'</b></span><span></span></div>';
-  map[label].forEach((e,i)=>{
-   h+='<div class="row"><span>&nbsp;&nbsp;'+(i+1)+'.</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>';
+ groups.forEach(name=>{
+  h+='<div class="row"><span><b>'+name+'</b></span><span></span></div>';
+  Object.keys(map[name]).forEach(side=>{
+   if(side)h+='<div class="row"><span>&nbsp;&nbsp;'+side+' oldal</span><span></span></div>';
+   map[name][side].forEach((e,i)=>{
+    h+='<div class="row"><span>&nbsp;&nbsp;&nbsp;&nbsp;'+(i+1)+'.</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+'</span></div>';
+   });
   });
  });
  return h;
@@ -159,7 +163,7 @@ function render(){
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Darabszám" class="rep">'+'</div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep">'+'</div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  if(S.current.exercises.length){
