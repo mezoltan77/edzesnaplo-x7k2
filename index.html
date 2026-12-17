@@ -42,7 +42,7 @@ const PRESET=[
 ["Kiegészítő gyakorlatok",["Ujjbegyes fekvőtámasz","Egykezes függeszkedés","Törülközős függeszkedés","Ujjbegyes függeszkedés","Egykezes törülközős függeszkedés","Átkulcsolós zászló","Eltoló zászló","Buldognyak","Vádliemelés","Egylábas vádliemelés","Híd-tartás","L-tartás","Gerinccsavarás","Hármasbefutó"]]
 ];
 const KEY='edzesnaplo-v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'{"custom":[],"usage":{},"units":{},"workouts":[],"current":null}');
+let S=JSON.parse(localStorage.getItem(KEY)||'{"custom":[],"usage":{},"units":{},"workouts":[],"current":null}');S.custom=S.custom||[];S.usage=S.usage||{};S.units=S.units||{};S.workouts=S.workouts||[];
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const fmtT=ts=>new Date(ts).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
 const fmtD=ts=>new Date(ts).toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
