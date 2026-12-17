@@ -50,7 +50,7 @@ function allExercises(){
  const list=[];
  PRESET.forEach(([g,items])=>items.forEach(n=>{if(!list.includes(n))list.push(n)}));
  S.custom.forEach(n=>{if(!list.includes(n))list.push(n)});
- return list.sort((a,b)=>(S.usage[b]||0)-(S.usage[a]||0));
+ return list.sort((a,b)=>((S.usage[b]||0)-(S.usage[a]||0))||a.localeCompare(b,'hu'));
 }
 function prevOf(name){
  for(let i=S.workouts.length-1;i>=0;i--){
