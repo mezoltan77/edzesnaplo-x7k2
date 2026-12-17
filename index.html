@@ -65,13 +65,13 @@ function groupedRows(exercises,workoutIdx){
   map[e.name][side].push({e,idx});
  });
  let h='';
- groups.forEach(name=>{
-  h+='<div class="row"><span style="font-size:19px;font-weight:800;color:#3b82f6">'+name+'</span><span></span></div>';
+ groups.forEach((name,gi)=>{
+  h+='<div class="row"><span style="font-size:19px;font-weight:800;color:#3b82f6">'+(gi+1)+'. '+name+'</span><span></span></div>';
   Object.keys(map[name]).forEach(side=>{
    if(side)h+='<div class="row"><span>&nbsp;&nbsp;'+side+' oldal</span><span></span></div>';
    map[name][side].forEach(({e,idx},i)=>{
     const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+idx+',this)" title="Törlés" style="padding:2px 8px;color:#ef4444">🗑</button>';
-    h+='<div class="row"><span>&nbsp;&nbsp;&nbsp;&nbsp;'+(i+1)+'.</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+del+'</span></div>';
+    h+='<div class="row"><span style="flex:1">&nbsp;&nbsp;&nbsp;&nbsp;-</span><span style="flex:1;text-align:center">'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+'</span><span style="flex:1;text-align:right">'+del+'</span></div>';
    });
   });
  });
@@ -165,7 +165,7 @@ function render(){
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  if(S.current.exercises.length){
-  h+='<div class="frame"><h2>Mai edzés eddig</h2>';
+  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
   h+=groupedRows(S.current.exercises,-1);
   h+='</div>';
  }
