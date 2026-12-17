@@ -60,6 +60,14 @@ function fmtVal(v,unit){
  if(unit==='p')return Math.floor(v/60)+'p '+(v%60)+'mp';
  return v+' '+(unit||'db');
 }
+function prevEntries(name,side){
+ for(let i=S.workouts.length-1;i>=0;i--){
+  const w=S.workouts[i];
+  const list=w.exercises.filter(e=>e.name===name&&(!side||(e.side||'')===side));
+  if(list.length)return{date:w.start,list};
+ }
+ return null;
+}
 function groupedRows(exercises,workoutIdx){
  const groups=[],map={};
  exercises.forEach((e,idx)=>{
@@ -171,6 +179,7 @@ function render(){
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
+ h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
   h+=groupedRows(S.current.exercises,-1);
@@ -183,6 +192,8 @@ function render(){
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   document.getElementById('unitSel').value=(name&&S.units[name])||S.lastUnit||'db';
+  const pe=name?prevEntries(name,document.getElementById('sideSel').value):null;
+  document.getElementById('progBox').innerHTML=pe?pe.list.map(e=>'<div class="row"><span>'+e.name+(e.side?' · '+e.side+' oldal':'')+'</span><span>'+e.sets.map(v=>fmtVal(v,e.unit)).join(' / ')+'</span></div>').join('')+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>':'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
   document.getElementById('rep2').style.display=u==='p'?'block':'none';
