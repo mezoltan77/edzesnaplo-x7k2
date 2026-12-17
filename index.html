@@ -187,7 +187,7 @@ function render(){
    if(!name){alert('Írd be az új gyakorlat nevét.');return}
    if(!S.custom.includes(name))S.custom.push(name);
   }
-  const sets=[...document.querySelectorAll('.rep')].filter(i=>i.style.display!=='none').map(i=>parseInt(i.value)||0).filter(v=>v>0);
+  const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
   const unit=document.getElementById('unitSel').value; S.units[name]=unit;
   S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
@@ -204,8 +204,8 @@ function render(){
 window.saveExercise=function(){
  const exSel=document.getElementById('exSel');let name=exSel.value;
  if(name==='__new'){name=document.getElementById('newName').value.trim();if(!name){alert('Írd be az új gyakorlat nevét.');return}if(!S.custom.includes(name))S.custom.push(name)}
- const sets=[...document.querySelectorAll('.rep')].filter(i=>i.style.display!=='none').map(i=>parseInt(i.value)||0).filter(v=>v>0);
- if(!sets.length){alert('Írj be legalább egy darabszámot a sorozat mezőbe.');return}
+ const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
+ if(!sets.length){document.getElementById('sumBox').innerHTML='<span class="neg">Írj be legalább egy darabszámot!</span>';return}
  const unit=document.getElementById('unitSel').value;S.units[name]=unit;
  S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
  S.usage[name]=(S.usage[name]||0)+1;save();render();
