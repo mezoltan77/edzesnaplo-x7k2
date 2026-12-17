@@ -14,7 +14,7 @@ button{padding:11px;border-radius:8px;border:1px solid #334;background:#243155;c
 .big{width:100%;padding:16px;font-size:18px;font-weight:800;background:#3b6fe0;color:#fff;border:0}
 .row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
 .prev{color:#9aa7c2;font-size:13px;margin-top:10px}.prev b{color:#e8ecf5}
-.pos{color:#22c55e;font-weight:700}.neg{color:#ef4444;font-weight:700}
+.pos{color:#22c55e;font-weight:700}.neg{color:#fb923c;font-weight:700}
 .btns{display:flex;gap:8px}.btns button{flex:1}
 .hist{font-size:14px}.hist .row{border-bottom:1px solid #223}
 .note{color:#9aa7c2;font-size:12px;text-align:center}
@@ -83,7 +83,7 @@ function groupedRows(exercises,workoutIdx){
   Object.keys(map[name]).forEach(side=>{
    if(side)h+='<div class="row"><span>&nbsp;&nbsp;'+side+' oldal</span><span></span></div>';
    map[name][side].forEach(({e,idx},i)=>{
-    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+idx+',this)" title="Törlés" style="padding:2px 8px;color:#ef4444">🗑</button>';
+    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+idx+',this)" title="Törlés" style="padding:2px 8px;color:#fb923c">🗑</button>';
     h+='<div class="row"><span style="flex:1">&nbsp;&nbsp;&nbsp;&nbsp;-</span><span style="flex:1;text-align:center">'+e.sets.map(v=>fmtVal(v,e.unit)).join(' / ')+'</span><span style="flex:1;text-align:right">'+del+'</span></div>';
    });
   });
@@ -140,7 +140,7 @@ function render(){
    const mins=w.end?Math.round((w.end-w.start)/60000):0;
    h+='<div class="row"><span><b>'+fmtD(w.start)+'</b></span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
    h+=groupedRows(w.exercises,i);
-   h+='<div style="text-align:right;margin:6px 0 12px"><button data-del="'+i+'" style="color:#ef4444">Nap törlése</button></div>';
+   h+='<div style="text-align:right;margin:6px 0 12px"><button data-del="'+i+'" style="color:#fb923c">Nap törlése</button></div>';
   });
   h+='<button class="primary" id="backBtn">Vissza</button></div>';
   app.innerHTML=h;
@@ -157,8 +157,8 @@ function render(){
   let h='<div class="frame"><button class="big" id="startBtn">Edzés kezdete</button></div>'+BTNS;
   if(S.workouts.length){
    h+='<div class="frame hist"><h2 style="color:#fff;font-size:18px">Előzmények</h2>';
-   h+='<div class="btns" style="margin-bottom:10px"><button onclick="delMode=!delMode;render()">Előzmények törlése</button><button onclick="deleteAllHistory(this)" style="color:#ef4444">Összes előzmény törlése</button></div>';
-   if(delMode)h+='<div class="btns" style="margin-bottom:10px"><button onclick="deleteSelectedDays()" style="color:#ef4444">Kijelölt napok törlése</button></div>';
+   h+='<div class="btns" style="margin-bottom:10px"><button onclick="delMode=!delMode;render()">Előzmények törlése</button><button onclick="deleteAllHistory(this)" style="color:#fb923c">Összes előzmény törlése</button></div>';
+   if(delMode)h+='<div class="btns" style="margin-bottom:10px"><button onclick="deleteSelectedDays()" style="color:#fb923c">Kijelölt napok törlése</button></div>';
    [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
     const mins=w.end?Math.round((w.end-w.start)/60000):0;
     h+='<div class="row"><span>'+(delMode?'<input type="checkbox" class="daySel" value="'+new Date(w.start).toDateString()+'"> ':'')+fmtD(w.start)+'</span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
@@ -186,7 +186,7 @@ function render(){
   h+=groupedRows(S.current.exercises,-1);
   h+='</div>';
  }
- h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#ef4444">Edzés megszakítása (kezdés törlése)</button></div>';
+ h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#fb923c">Edzés megszakítása (kezdés törlése)</button></div>';
  app.innerHTML=h;
  const exSel=document.getElementById('exSel');
  function drawReps(){
