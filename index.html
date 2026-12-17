@@ -193,7 +193,7 @@ function render(){
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   document.getElementById('unitSel').value=(name&&S.units[name])||S.lastUnit||'db';
   const pe=name?prevEntries(name,document.getElementById('sideSel').value):null;
-  document.getElementById('progBox').innerHTML=pe?pe.list.map(e=>'<div class="row"><span>'+e.name+(e.side?' · '+e.side+' oldal':'')+'</span><span>'+e.sets.map(v=>fmtVal(v,e.unit)).join(' / ')+'</span></div>').join('')+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>':'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
+  document.getElementById('progBox').innerHTML=pe?pe.list.map(e=>'<div class="row" style="color:#22c55e;font-weight:700"><span>'+e.name+(e.side?' · '+e.side+' oldal':'')+'</span><span>'+e.sets.map(v=>fmtVal(v,e.unit)).join(' / ')+'</span></div>').join('')+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>':'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
   document.getElementById('rep2').style.display=u==='p'?'block':'none';
