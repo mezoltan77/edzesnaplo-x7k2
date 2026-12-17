@@ -62,12 +62,18 @@ function prevOf(name,side){
 }
 let selSets=3;let view='main';
 function groupedRows(exercises){
- let h='',last=null,n=0;
+ const groups=[],map={};
  exercises.forEach(e=>{
   const label=e.name+(e.side?' ('+e.side+' oldal)':'');
-  if(label!==last){h+='<div class="row"><span><b>'+label+'</b></span><span></span></div>';last=label;n=0}
-  n++;
-  h+='<div class="row"><span>&nbsp;&nbsp;'+n+'.</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>';
+  if(!map[label]){map[label]=[];groups.push(label)}
+  map[label].push(e);
+ });
+ let h='';
+ groups.forEach(label=>{
+  h+='<div class="row"><span><b>'+label+'</b></span><span></span></div>';
+  map[label].forEach((e,i)=>{
+   h+='<div class="row"><span>&nbsp;&nbsp;'+(i+1)+'.</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>';
+  });
  });
  return h;
 }
@@ -150,11 +156,10 @@ function render(){
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
  h+='<div class="frame"><div class="sel"><select id="exSel">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select>';
- h+='<select id="setSel">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(n===selSets?' selected':'')+'>'+n+' sorozat</option>').join('')+'</select>';
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+[1,2,3,4,5].map(i=>'<input inputmode="numeric" type="text" placeholder="'+i+'." class="rep" style="display:'+(i<=selSets?'block':'none')+'">').join('')+'</div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Darabszám" class="rep">'+'</div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  if(S.current.exercises.length){
@@ -164,13 +169,13 @@ function render(){
  }
  h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#ef4444">Edzés megszakítása (kezdés törlése)</button></div>';
  app.innerHTML=h;
- const exSel=document.getElementById('exSel'),setSel=document.getElementById('setSel');
+ const exSel=document.getElementById('exSel');
  function drawReps(){
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   document.getElementById('unitSel').value=(name&&S.units[name])||'db';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
-  document.querySelectorAll('.rep').forEach((inp,i)=>{inp.style.display=i<selSets?'block':'none';inp.oninput=drawSum});
+  document.querySelectorAll('.rep').forEach(inp=>inp.oninput=drawSum);
   drawSum();
  }
  function drawSum(){
@@ -187,7 +192,6 @@ function render(){
   document.getElementById('sumBox').innerHTML=txt;
  }
  exSel.onchange=()=>{document.getElementById('newBox').style.display=exSel.value==='__new'?'block':'none';drawReps()};
- setSel.onchange=()=>{selSets=+setSel.value;drawReps()};
  document.getElementById('unitSel').onchange=drawSum;document.getElementById('sideSel').onchange=drawReps;
  drawReps();
  document.getElementById('saveEx').onclick=()=>{
