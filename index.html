@@ -25,6 +25,7 @@ button{padding:11px;border-radius:8px;border:1px solid #334;background:#141b33;c
 <div id="app"></div>
 <div class="btns">
 <button id="listBtn" onclick="view=view==='list'?'main':'list';render()">Edzések</button>
+<button id="progBtn" onclick="view=view==='prog'?'main':'prog';render()">Gyakorlatok</button>
 <button id="csvBtn">CSV export</button>
 <button id="pdfBtn">PDF export</button>
 <button id="installBtn">Telepítés</button>
@@ -53,9 +54,9 @@ function allExercises(){
  S.custom.forEach(n=>{if(!list.includes(n))list.push(n)});
  return list.sort((a,b)=>((S.usage[b]||0)-(S.usage[a]||0))||a.localeCompare(b,'hu'));
 }
-function prevOf(name){
+function prevOf(name,side){
  for(let i=S.workouts.length-1;i>=0;i--){
-  const ex=S.workouts[i].exercises.filter(e=>e.name===name);
+  const ex=S.workouts[i].exercises.filter(e=>e.name===name&&(e.side||'')===(side||''));
   if(ex.length)return {date:S.workouts[i].start,sets:ex[ex.length-1].sets};
  }
  return null;
@@ -63,6 +64,44 @@ function prevOf(name){
 let selSets=3;let view='main';
 function render(){
  const app=document.getElementById('app');
+ if(view==='prog'){
+  const names=[...new Set(S.workouts.flatMap(w=>w.exercises.map(e=>e.name+(e.side?' ('+e.side+')':''))))].sort((a,b)=>a.localeCompare(b,'hu'));
+  let h='<div class="frame"><h2>Gyakorlatok – progresszió</h2>';
+  if(!names.length)h+='<div class="prev">Még nincs rögzített gyakorlat.</div>';
+  else{
+   h+='<select id="progSel" style="width:100%">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><div id="chartBox" style="overflow-x:auto;margin-top:10px"></div><div id="progRows"></div>';
+  }
+  h+='<button class="primary" id="backBtn2">Vissza</button></div>';
+  app.innerHTML=h;
+  document.getElementById('backBtn2').onclick=()=>{view='main';render()};
+  const sel=document.getElementById('progSel');
+  if(sel){
+   const draw=()=>{
+    const label=sel.value;
+    const pts=[];
+    S.workouts.forEach(w=>w.exercises.forEach(e=>{
+     if(e.name+(e.side?' ('+e.side+')':'')===label)pts.push({d:w.start,total:e.sets.reduce((a,b)=>a+b,0),sets:e.sets,unit:e.unit||'db'});
+    }));
+    const W=Math.max(560,pts.length*100),H=240,P=36;
+    const max=Math.max(...pts.map(x=>x.total),1);
+    const X=i=>P+i*(W-2*P)/Math.max(pts.length-1,1);
+    const Y=v=>H-P-(v/max)*(H-2*P);
+    let svg='<svg width="'+W+'" height="'+H+'" style="display:block">';
+    svg+='<line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-P)+'" y2="'+(H-P)+'" stroke="#334"/>';
+    if(pts.length>1)svg+='<polyline fill="none" stroke="#3b82f6" stroke-width="3" points="'+pts.map((x,i)=>X(i)+','+Y(x.total)).join(' ')+'"/>';
+    pts.forEach((x,i)=>{
+     svg+='<circle cx="'+X(i)+'" cy="'+Y(x.total)+'" r="5" fill="#3b82f6"/>';
+     svg+='<text x="'+X(i)+'" y="'+(Y(x.total)-10)+'" fill="#e8ecf5" font-size="14" text-anchor="middle" font-weight="bold">'+x.total+'</text>';
+     svg+='<text x="'+X(i)+'" y="'+(H-12)+'" fill="#9aa7c2" font-size="12" text-anchor="middle">'+new Date(x.d).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'</text>';
+    });
+    svg+='</svg>';
+    document.getElementById('chartBox').innerHTML=svg;
+    document.getElementById('progRows').innerHTML=pts.map(x=>'<div class="row"><span>'+fmtD(x.d)+'</span><span>'+x.sets.join(' / ')+(x.unit==='mp'?' mp':'')+' · össz. '+x.total+'</span></div>').join('');
+   };
+   sel.onchange=draw;draw();
+  }
+  return;
+ }
  if(view==='list'){
   let h='<div class="frame"><h2>Edzések</h2>';
   if(!S.workouts.length)h+='<div class="prev">Még nincs rögzített edzés.</div>';
@@ -103,7 +142,8 @@ function render(){
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
  h+='<div class="frame"><div class="sel"><select id="exSel">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select>';
  h+='<select id="setSel">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(n===selSets?' selected':'')+'>'+n+' sorozat</option>').join('')+'</select>';
- h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select></div>';
+ h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
+ h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox"></div>';
  h+='<div class="prev" id="sumBox"></div>';
@@ -118,7 +158,7 @@ function render(){
  const exSel=document.getElementById('exSel'),setSel=document.getElementById('setSel');
  function drawReps(){
   const name=exSel.value==='__new'?'':exSel.value;
-  const prev=name?prevOf(name):null;
+  const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   document.getElementById('unitSel').value=(name&&S.units[name])||'db';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   document.getElementById('repsBox').innerHTML=Array.from({length:selSets},(_,i)=>'<input inputmode="numeric" type="number" min="0" placeholder="'+(i+1)+'." class="rep">').join('');
@@ -129,7 +169,7 @@ function render(){
   const vals=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0);
   const filled=vals.filter(v=>v>0).length;
   const name=exSel.value==='__new'?'':exSel.value;
-  const prev=name?prevOf(name):null;
+  const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   let txt='Eddig: <b>'+vals.reduce((a,b)=>a+b,0)+'</b> '+(document.getElementById('unitSel').value==='mp'?'mp':'ismétlés');
   if(prev&&filled){
    const prevPart=prev.sets.slice(0,filled).reduce((a,b)=>a+b,0);
@@ -140,7 +180,7 @@ function render(){
  }
  exSel.onchange=()=>{document.getElementById('newBox').style.display=exSel.value==='__new'?'block':'none';drawReps()};
  setSel.onchange=()=>{selSets=+setSel.value;drawReps()};
- document.getElementById('unitSel').onchange=drawSum;
+ document.getElementById('unitSel').onchange=drawSum;document.getElementById('sideSel').onchange=drawReps;
  drawReps();
  document.getElementById('saveEx').onclick=()=>{
   let name=exSel.value;
@@ -152,7 +192,7 @@ function render(){
   const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
   const unit=document.getElementById('unitSel').value; S.units[name]=unit;
-  S.current.exercises.push({name,sets,unit});
+  S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
   S.usage[name]=(S.usage[name]||0)+1;
   save();render();
  };
@@ -169,10 +209,10 @@ function download(name,content,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
 }
 document.getElementById('csvBtn').onclick=()=>{
- const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','mértékegység','sorozatok','ismétlések','összesen']];
+ const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','oldal','mértékegység','sorozatok','ismétlések','összesen']];
  S.workouts.forEach(w=>{
   const d=new Date(w.start).toLocaleDateString('hu-HU');
-  w.exercises.forEach(e=>rows.push([d,fmtT(w.start),w.end?fmtT(w.end):'',w.end?Math.round((w.end-w.start)/60000):'',e.name,e.unit||'db',e.sets.length,e.sets.join('/'),e.sets.reduce((a,b)=>a+b,0)]));
+  w.exercises.forEach(e=>rows.push([d,fmtT(w.start),w.end?fmtT(w.end):'',w.end?Math.round((w.end-w.start)/60000):'',e.name,e.side||'',e.unit||'db',e.sets.length,e.sets.join('/'),e.sets.reduce((a,b)=>a+b,0)]));
  });
  download('edzesnaplo.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
 };
