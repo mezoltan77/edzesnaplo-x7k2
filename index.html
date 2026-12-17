@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Edzésnapló</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b1020">
+<style>
+body{margin:0;background:#0b1020;color:#e8ecf5;font-family:system-ui,sans-serif}main{max-width:640px;margin:auto;padding:16px}h1{font-size:22px;margin:0 0 4px}
+.sub{color:#9aa7c2;font-size:13px;margin-bottom:12px}
+.frame{background:#141b33;border:1px solid #334;border-radius:12px;padding:14px;margin-bottom:10px}
+h2{color:#3b82f6;font-size:16px;font-weight:800;margin:0 0 8px}
+select,input{padding:10px;border-radius:8px;background:#0b1020;color:#e8ecf5;border:1px solid #334;font-size:15px}
+.sel{display:flex;gap:8px}.sel select:first-child{flex:2;min-width:0}.sel select:last-child{flex:1;min-width:0}
+.reps{display:flex;gap:8px;margin-top:10px}.reps input{flex:1;min-width:0;text-align:center;font-size:17px}
+button{padding:11px;border-radius:8px;border:1px solid #334;background:#141b33;color:#e8ecf5;cursor:pointer;font-size:15px}
+.primary{width:100%;background:#3b6fe0;color:#fff;font-weight:700;border:0;margin-top:10px}
+.big{width:100%;padding:16px;font-size:18px;font-weight:800;background:#3b6fe0;color:#fff;border:0}
+.row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
+.prev{color:#9aa7c2;font-size:13px;margin-top:10px}.prev b{color:#e8ecf5}
+.pos{color:#22c55e;font-weight:700}.neg{color:#ef4444;font-weight:700}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+.hist{font-size:14px}.hist .row{border-bottom:1px solid #223}
+.note{color:#9aa7c2;font-size:12px}
+@media print{body{background:#fff;color:#000}.frame{border-color:#999;background:#fff}button,select,input{display:none}h2{color:#000}}
+</style></head><body><main>
+<h1>Edzésnapló</h1>
+<div class="sub" id="datum"></div>
+<div id="app"></div>
+<div class="btns">
+<button id="csvBtn">CSV export</button>
+<button id="pdfBtn">PDF export</button>
+<button id="installBtn">Telepítés</button>
+</div>
+<p class="note">Az adatok ezen a telefonon tárolódnak, offline is működik. Telepítés: nyisd meg Chrome-ban, ⋮ menü → „Telepítés és parancsikon”.</p>
+</main>
+<script>
+const PRESET=[
+["Fekvőtámasz",["Fali fekvőtámasz","Vízszintes fekvőtámasz","Térdelő fekvőtámasz","Fél fekvőtámasz","Teljes fekvőtámasz","Szűk fekvőtámasz","Egyenetlen fekvőtámasz","Félkaros fekvőtámasz","Emelőkaros fekvőtámasz","Egykezes fekvőtámasz"]],
+["Guggolás",["Vállöves guggolás","Segített guggolás","Kapaszkodós guggolás","Félguggolás","Teljes guggolás","Szűk guggolás","Egyenetlen guggolás","Fél egylábas guggolás","Segített egylábas guggolás","Egylábas guggolás"]],
+["Húzódzkodás",["Függeszkedés","Vízszintes húzás","Segített húzódzkodás","Fél húzódzkodás","Teljes húzódzkodás","Szűk húzódzkodás","Egyenetlen húzódzkodás","Félkaros húzódzkodás","Segített félkaros húzódzkodás","Egykezes húzódzkodás"]],
+["Lábemelés",["Térdfelhúzás","Hátemelés","Fekvő térdemelés","Fekvő lábemelés","Fél lábujjérintés","Lábujjérintés","Függeszkedő térdemelés","Függeszkedő lábemelés","Fél zászló","Függeszkedő lábujjérintés"]],
+["Híd",["Rövid híd","Egyenes híd","Ferde híd","Fejhíd","Fél híd","Teljes híd","Falon lefelé híd","Falon felfelé híd","Záró híd","Egylábas híd"]],
+["Kézenállás",["Fejállásban tartás","Varjúállás","Fali kézenállás","Fél kézenállásos fekvőtámasz","Kézenállásos fekvőtámasz","Szűk kézenállásos fekvőtámasz","Egyenetlen kézenállásos fekvőtámasz","Félkaros kézenállásos fekvőtámasz","Segített egykezes kézenállásos fekvőtámasz","Egykezes kézenállásos fekvőtámasz"]],
+["Kiegészítő gyakorlatok",["Ujjbegyes fekvőtámasz","Egykezes függeszkedés","Törülközős függeszkedés","Ujjbegyes függeszkedés","Egykezes törülközős függeszkedés","Átkulcsolós zászló","Eltoló zászló","Buldognyak","Vádliemelés","Egylábas vádliemelés","Híd-tartás","L-tartás","Gerinccsavarás","Hármasbefutó"]]
+];
+const KEY='edzesnaplo-v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{"custom":[],"usage":{},"workouts":[],"current":null}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const fmtT=ts=>new Date(ts).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+const fmtD=ts=>new Date(ts).toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+document.getElementById('datum').textContent=fmtD(Date.now());
+function allExercises(){
+ const list=[];
+ PRESET.forEach(([g,items])=>items.forEach(n=>{if(!list.includes(n))list.push(n)}));
+ S.custom.forEach(n=>{if(!list.includes(n))list.push(n)});
+ return list.sort((a,b)=>(S.usage[b]||0)-(S.usage[a]||0));
+}
+function prevOf(name){
+ for(let i=S.workouts.length-1;i>=0;i--){
+  const ex=S.workouts[i].exercises.filter(e=>e.name===name);
+  if(ex.length)return {date:S.workouts[i].start,sets:ex[ex.length-1].sets};
+ }
+ return null;
+}
+let selSets=3;
+function render(){
+ const app=document.getElementById('app');
+ if(!S.current){
+  let h='<div class="frame"><button class="big" id="startBtn">Edzés kezdete</button></div>';
+  if(S.workouts.length){
+   h+='<div class="frame hist"><h2>Előzmények</h2>';
+   [...S.workouts].reverse().forEach(w=>{
+    const mins=w.end?Math.round((w.end-w.start)/60000):0;
+    h+='<div class="row"><span>'+fmtD(w.start)+'</span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
+    w.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+'</span></div>'});
+   });
+   h+='</div>';
+  }
+  app.innerHTML=h;
+  document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
+  return;
+ }
+ const mins=Math.max(0,Math.round((Date.now()-S.current.start)/60000));
+ const exs=allExercises();
+ let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
+ h+='<div class="frame"><div class="sel"><select id="exSel">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select>';
+ h+='<select id="setSel">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(n===selSets?' selected':'')+'>'+n+' sorozat</option>').join('')+'</select></div>';
+ h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox"></div>';
+ h+='<div class="prev" id="sumBox"></div>';
+ h+='<button class="primary" id="saveEx">Gyakorlat mentése</button></div>';
+ if(S.current.exercises.length){
+  h+='<div class="frame"><h2>Mai edzés eddig</h2>';
+  S.current.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+'</span></div>'});
+  h+='</div>';
+ }
+ h+='<div class="frame"><button class="big" id="endBtn">Edzés vége</button></div>';
+ app.innerHTML=h;
+ const exSel=document.getElementById('exSel'),setSel=document.getElementById('setSel');
+ function drawReps(){
+  const name=exSel.value==='__new'?'':exSel.value;
+  const prev=name?prevOf(name):null;
+  document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
+  document.getElementById('repsBox').innerHTML=Array.from({length:selSets},(_,i)=>'<input inputmode="numeric" type="number" min="0" placeholder="'+(i+1)+'." class="rep">').join('');
+  document.querySelectorAll('.rep').forEach(inp=>inp.oninput=drawSum);
+  drawSum();
+ }
+ function drawSum(){
+  const vals=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0);
+  const filled=vals.filter(v=>v>0).length;
+  const name=exSel.value==='__new'?'':exSel.value;
+  const prev=name?prevOf(name):null;
+  let txt='Eddig: <b>'+vals.reduce((a,b)=>a+b,0)+'</b> ismétlés';
+  if(prev&&filled){
+   const prevPart=prev.sets.slice(0,filled).reduce((a,b)=>a+b,0);
+   const diff=vals.slice(0,filled).reduce((a,b)=>a+b,0)-prevPart;
+   txt+=' · előzőhöz képest: <span class="'+(diff>0?'pos':diff<0?'neg':'')+'">'+(diff>0?'+':'')+diff+'</span>';
+  }
+  document.getElementById('sumBox').innerHTML=txt;
+ }
+ exSel.onchange=()=>{document.getElementById('newBox').style.display=exSel.value==='__new'?'block':'none';drawReps()};
+ setSel.onchange=()=>{selSets=+setSel.value;drawReps()};
+ drawReps();
+ document.getElementById('saveEx').onclick=()=>{
+  let name=exSel.value;
+  if(name==='__new'){
+   name=document.getElementById('newName').value.trim();
+   if(!name){alert('Írd be az új gyakorlat nevét.');return}
+   if(!S.custom.includes(name))S.custom.push(name);
+  }
+  const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
+  if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
+  S.current.exercises.push({name,sets});
+  S.usage[name]=(S.usage[name]||0)+1;
+  save();render();
+ };
+ document.getElementById('endBtn').onclick=()=>{
+  if(!S.current.exercises.length){if(!confirm('Nincs rögzített gyakorlat. Lezárod az edzést?'))return}
+  S.current.end=Date.now();
+  S.workouts.push(S.current);S.current=null;save();render();
+ };
+}
+render();
+setInterval(()=>{if(S.current)render()},60000);
+function download(name,content,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+}
+document.getElementById('csvBtn').onclick=()=>{
+ const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','sorozatok','ismétlések','összesen']];
+ S.workouts.forEach(w=>{
+  const d=new Date(w.start).toLocaleDateString('hu-HU');
+  w.exercises.forEach(e=>rows.push([d,fmtT(w.start),w.end?fmtT(w.end):'',w.end?Math.round((w.end-w.start)/60000):'',e.name,e.sets.length,e.sets.join('/'),e.sets.reduce((a,b)=>a+b,0)]));
+ });
+ download('edzesnaplo.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
+};
+document.getElementById('pdfBtn').onclick=()=>window.print();
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+document.getElementById('installBtn').onclick=()=>{
+ if(deferred){deferred.prompt()}
+ else alert('Nyisd meg ezt az oldalt Chrome-ban, majd ⋮ menü → „Telepítés és parancsikon”.');
+};
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').then(r=>r.update());
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+}
+</script></body></html>
