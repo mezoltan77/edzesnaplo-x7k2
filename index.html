@@ -152,7 +152,7 @@ function render(){
   S.current.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>'});
   h+='</div>';
  }
- h+='<div class="frame"><button class="big" id="endBtn">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#ef4444">Edzés megszakítása (kezdés törlése)</button></div>';
+ h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#ef4444">Edzés megszakítása (kezdés törlése)</button></div>';
  app.innerHTML=h;
  const exSel=document.getElementById('exSel'),setSel=document.getElementById('setSel');
  function drawReps(){
@@ -209,6 +209,10 @@ window.saveExercise=function(){
  const unit=document.getElementById('unitSel').value;S.units[name]=unit;
  S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
  S.usage[name]=(S.usage[name]||0)+1;save();render();
+};
+window.endWorkout=function(){
+ if(S.current&&S.current.exercises.length){S.current.end=Date.now();S.workouts.push(S.current)}
+ S.current=null;save();render();
 };
 window.cancelWorkout=function(btn){
  if(btn.dataset.arm){S.current=null;save();render()}
