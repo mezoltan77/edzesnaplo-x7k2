@@ -55,7 +55,7 @@ function prevOf(name,side){
  return null;
 }
 let selSets=3;let view='main';let delMode=false;
-const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Edzések</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div>';
+const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Edzések</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés letöltése</button><button onclick="document.getElementById(\'importFile\').click()">Mentés visszaállítása</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="backupImport(this)"></div>';
 function groupedRows(exercises,workoutIdx){
  const groups=[],map={};
  exercises.forEach((e,idx)=>{
@@ -71,7 +71,7 @@ function groupedRows(exercises,workoutIdx){
    if(side)h+='<div class="row"><span>&nbsp;&nbsp;'+side+' oldal</span><span></span></div>';
    map[name][side].forEach(({e,idx},i)=>{
     const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+idx+',this)" title="Törlés" style="padding:2px 8px;color:#ef4444">🗑</button>';
-    h+='<div class="row"><span style="flex:1">&nbsp;&nbsp;&nbsp;&nbsp;-</span><span style="flex:1;text-align:center">'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+'</span><span style="flex:1;text-align:right">'+del+'</span></div>';
+    h+='<div class="row"><span style="flex:1">&nbsp;&nbsp;&nbsp;&nbsp;-</span><span style="flex:1;text-align:center">'+e.sets.join(' / ')+' '+(e.unit||'db')+'</span><span style="flex:1;text-align:right">'+del+'</span></div>';
    });
   });
  });
@@ -110,7 +110,10 @@ function render(){
      svg+='<text x="'+X(i)+'" y="'+(H-12)+'" fill="#9aa7c2" font-size="12" text-anchor="middle">'+new Date(x.d).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'</text>';
     });
     svg+='</svg>';
-    document.getElementById('chartBox').innerHTML=svg;
+    const cb=document.getElementById('chartBox');cb.innerHTML=svg;
+    let pinchD=0,pinchW=W;
+    cb.ontouchstart=e=>{if(e.touches.length===2){pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchW=cb.querySelector('svg').getAttribute('width')*1}};
+    cb.ontouchmove=e=>{if(e.touches.length===2&&pinchD){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const nw=Math.max(300,Math.min(4000,pinchW*d/pinchD));const svgEl=cb.querySelector('svg');svgEl.setAttribute('width',nw);svgEl.setAttribute('height',H*nw/W)}};
     document.getElementById('progRows').innerHTML=pts.map(x=>'<div class="row"><span>'+fmtD(x.d)+'</span><span>'+x.sets.join(' / ')+(x.unit==='mp'?' mp':'')+' · össz. '+x.total+'</span></div>').join('');
    };
    sel.onchange=draw;draw();
@@ -255,6 +258,23 @@ render();
 function download(name,content,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
 }
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+window.backupExport=function(){
+ const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='edzesnaplo-mentes-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+window.backupImport=function(inp){
+ const f=inp.files[0];if(!f)return;
+ f.text().then(t=>{
+  try{const d=JSON.parse(t);
+   if(!Array.isArray(d.workouts))throw 0;
+   if(!confirm('A visszaállítás felülírja a jelenlegi adatokat. Folytatod?'))return;
+   S=Object.assign({custom:[],usage:{},units:{},workouts:[],current:null},d);
+   save();view='main';render();alert('Visszaállítás kész.');
+  }catch(e){alert('Hibás mentésfájl.')}
+ });
+};
 window.csvExport=function(){
  const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','oldal','mértékegység','sorozatok','ismétlések','összesen']];
  S.workouts.forEach(w=>{
