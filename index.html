@@ -28,7 +28,6 @@ button{padding:11px;border-radius:8px;border:1px solid #334;background:#141b33;c
 <button id="progBtn" onclick="view=view==='prog'?'main':'prog';render()">Gyakorlatok</button>
 <button id="csvBtn">CSV export</button>
 <button id="pdfBtn">PDF export</button>
-<button id="installBtn">Telepítés</button>
 </div>
 <p class="note">Az adatok ezen a telefonon tárolódnak, offline is működik. Telepítés: nyisd meg Chrome-ban, ⋮ menü → „Telepítés és parancsikon”.</p>
 </main>
@@ -217,12 +216,6 @@ document.getElementById('csvBtn').onclick=()=>{
  download('edzesnaplo.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
 };
 document.getElementById('pdfBtn').onclick=()=>window.print();
-let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
-document.getElementById('installBtn').onclick=()=>{
- if(deferred){deferred.prompt()}
- else alert('Nyisd meg ezt az oldalt Chrome-ban, majd ⋮ menü → „Telepítés és parancsikon”.');
-};
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('sw.js').then(r=>r.update());
  let reloaded=false;
