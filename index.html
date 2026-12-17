@@ -41,7 +41,7 @@ const PRESET=[
 ["Kiegészítő gyakorlatok",["Ujjbegyes fekvőtámasz","Egykezes függeszkedés","Törülközős függeszkedés","Ujjbegyes függeszkedés","Egykezes törülközős függeszkedés","Átkulcsolós zászló","Eltoló zászló","Buldognyak","Vádliemelés","Egylábas vádliemelés","Híd-tartás","L-tartás","Gerinccsavarás","Hármasbefutó"]]
 ];
 const KEY='edzesnaplo-v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'{"custom":[],"usage":{},"workouts":[],"current":null}');
+let S=JSON.parse(localStorage.getItem(KEY)||'{"custom":[],"usage":{},"units":{},"workouts":[],"current":null}');
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const fmtT=ts=>new Date(ts).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
 const fmtD=ts=>new Date(ts).toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
@@ -69,7 +69,7 @@ function render(){
    [...S.workouts].reverse().forEach(w=>{
     const mins=w.end?Math.round((w.end-w.start)/60000):0;
     h+='<div class="row"><span>'+fmtD(w.start)+'</span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
-    w.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+'</span></div>'});
+    w.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>'});
    });
    h+='</div>';
   }
@@ -81,14 +81,15 @@ function render(){
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
  h+='<div class="frame"><div class="sel"><select id="exSel">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select>';
- h+='<select id="setSel">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(n===selSets?' selected':'')+'>'+n+' sorozat</option>').join('')+'</select></div>';
+ h+='<select id="setSel">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(n===selSets?' selected':'')+'>'+n+' sorozat</option>').join('')+'</select>';
+ h+='<select id="unitSel" title="Mértékegység"><option value="db">darab</option><option value="mp">mp</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox"></div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx">Gyakorlat mentése</button></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2>Mai edzés eddig</h2>';
-  S.current.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+'</span></div>'});
+  S.current.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>'});
   h+='</div>';
  }
  h+='<div class="frame"><button class="big" id="endBtn">Edzés vége</button></div>';
@@ -97,6 +98,7 @@ function render(){
  function drawReps(){
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name):null;
+  document.getElementById('unitSel').value=(name&&S.units[name])||'db';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   document.getElementById('repsBox').innerHTML=Array.from({length:selSets},(_,i)=>'<input inputmode="numeric" type="number" min="0" placeholder="'+(i+1)+'." class="rep">').join('');
   document.querySelectorAll('.rep').forEach(inp=>inp.oninput=drawSum);
@@ -107,7 +109,7 @@ function render(){
   const filled=vals.filter(v=>v>0).length;
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name):null;
-  let txt='Eddig: <b>'+vals.reduce((a,b)=>a+b,0)+'</b> ismétlés';
+  let txt='Eddig: <b>'+vals.reduce((a,b)=>a+b,0)+'</b> '+(document.getElementById('unitSel').value==='mp'?'mp':'ismétlés');
   if(prev&&filled){
    const prevPart=prev.sets.slice(0,filled).reduce((a,b)=>a+b,0);
    const diff=vals.slice(0,filled).reduce((a,b)=>a+b,0)-prevPart;
@@ -117,6 +119,7 @@ function render(){
  }
  exSel.onchange=()=>{document.getElementById('newBox').style.display=exSel.value==='__new'?'block':'none';drawReps()};
  setSel.onchange=()=>{selSets=+setSel.value;drawReps()};
+ document.getElementById('unitSel').onchange=drawSum;
  drawReps();
  document.getElementById('saveEx').onclick=()=>{
   let name=exSel.value;
@@ -127,7 +130,8 @@ function render(){
   }
   const sets=[...document.querySelectorAll('.rep')].map(i=>parseInt(i.value)||0).filter(v=>v>0);
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
-  S.current.exercises.push({name,sets});
+  const unit=document.getElementById('unitSel').value; S.units[name]=unit;
+  S.current.exercises.push({name,sets,unit});
   S.usage[name]=(S.usage[name]||0)+1;
   save();render();
  };
@@ -143,10 +147,10 @@ function download(name,content,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
 }
 document.getElementById('csvBtn').onclick=()=>{
- const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','sorozatok','ismétlések','összesen']];
+ const rows=[['dátum','kezdés (helyi idő)','befejezés (helyi idő)','időtartam (perc)','gyakorlat','mértékegység','sorozatok','ismétlések','összesen']];
  S.workouts.forEach(w=>{
   const d=new Date(w.start).toLocaleDateString('hu-HU');
-  w.exercises.forEach(e=>rows.push([d,fmtT(w.start),w.end?fmtT(w.end):'',w.end?Math.round((w.end-w.start)/60000):'',e.name,e.sets.length,e.sets.join('/'),e.sets.reduce((a,b)=>a+b,0)]));
+  w.exercises.forEach(e=>rows.push([d,fmtT(w.start),w.end?fmtT(w.end):'',w.end?Math.round((w.end-w.start)/60000):'',e.name,e.unit||'db',e.sets.length,e.sets.join('/'),e.sets.reduce((a,b)=>a+b,0)]));
  });
  download('edzesnaplo.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
 };
