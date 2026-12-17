@@ -82,7 +82,7 @@ function render(){
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
  h+='<div class="frame"><div class="sel"><select id="exSel">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select>';
  h+='<select id="setSel">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(n===selSets?' selected':'')+'>'+n+' sorozat</option>').join('')+'</select>';
- h+='<select id="unitSel" title="Mértékegység"><option value="db">darab</option><option value="mp">mp</option></select></div>';
+ h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox"></div>';
  h+='<div class="prev" id="sumBox"></div>';
