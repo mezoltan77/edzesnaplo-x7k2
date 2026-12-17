@@ -24,6 +24,7 @@ button{padding:11px;border-radius:8px;border:1px solid #334;background:#141b33;c
 <div class="sub" id="datum"></div>
 <div id="app"></div>
 <div class="btns">
+<button id="listBtn">Edzések</button>
 <button id="csvBtn">CSV export</button>
 <button id="pdfBtn">PDF export</button>
 <button id="installBtn">Telepítés</button>
@@ -59,9 +60,29 @@ function prevOf(name){
  }
  return null;
 }
-let selSets=3;
+let selSets=3;let view='main';
 function render(){
  const app=document.getElementById('app');
+ if(view==='list'){
+  let h='<div class="frame"><h2>Edzések</h2>';
+  if(!S.workouts.length)h+='<div class="prev">Még nincs rögzített edzés.</div>';
+  [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
+   const mins=w.end?Math.round((w.end-w.start)/60000):0;
+   h+='<div class="row"><span><b>'+fmtD(w.start)+'</b></span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
+   w.exercises.forEach(e=>{h+='<div class="row"><span>'+e.name+'</span><span>'+e.sets.join(' / ')+(e.unit==='mp'?' mp':'')+' · össz. '+e.sets.reduce((a,b)=>a+b,0)+(e.unit==='mp'?' mp':'')+'</span></div>'});
+   h+='<div style="text-align:right;margin:6px 0 12px"><button data-del="'+i+'" style="color:#ef4444">Nap törlése</button></div>';
+  });
+  h+='<button class="primary" id="backBtn">Vissza</button></div>';
+  app.innerHTML=h;
+  document.getElementById('backBtn').onclick=()=>{view='main';render()};
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+   const w=S.workouts[+b.dataset.del];
+   if(confirm('Törlöd a(z) '+fmtD(w.start)+' edzést? Ez nem vonható vissza.')){
+    S.workouts.splice(+b.dataset.del,1);save();render();
+   }
+  });
+  return;
+ }
  if(!S.current){
   let h='<div class="frame"><button class="big" id="startBtn">Edzés kezdete</button></div>';
   if(S.workouts.length){
@@ -142,6 +163,7 @@ function render(){
  };
 }
 render();
+document.getElementById('listBtn').onclick=()=>{view=view==='list'?'main':'list';render()};
 setInterval(()=>{if(S.current)render()},60000);
 function download(name,content,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
