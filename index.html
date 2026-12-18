@@ -162,7 +162,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v65</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v66</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   return;
@@ -279,12 +279,6 @@ function render(){
   S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
   S.usage[name]=(S.usage[name]||0)+1;S.last=name;
   save();render();
- };
- document.getElementById('cancelBtn').onclick=()=>{if(confirm('Törlöd a folyamatban lévő edzést?')){S.current=null;save();render()}};
- document.getElementById('endBtn').onclick=()=>{
-  if(!S.current.exercises.length){if(!confirm('Nincs rögzített gyakorlat. Lezárod az edzést?'))return}
-  S.current.end=Date.now();
-  S.workouts.push(S.current);S.current=null;save();render();
  };
 }
 window.deleteAllHistory=function(btn){
