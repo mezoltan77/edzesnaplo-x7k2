@@ -118,7 +118,7 @@ function render(){
       byDay[day].vals.push(...e.sets);byDay[day].sets.push(...e.sets);
      }
     }));
-    const pts=Object.values(byDay).sort((a,b)=>a.d-b.d).map(x=>({d:x.d,total:Math.round(x.vals.reduce((a,b)=>a+b,0)/x.vals.length*10)/10,sets:x.sets,unit:x.unit}));
+    const pts=Object.values(byDay).sort((a,b)=>a.d-b.d).map(x=>({d:x.d,total:Math.round(x.vals.reduce((a,b)=>a+b,0)/x.vals.length*Math.sqrt(x.vals.length)*10)/10,sets:x.sets,unit:x.unit}));
     const W=Math.max(560,pts.length*100),H=240,P=36;
     const max=Math.max(...pts.map(x=>x.total),1);
     const X=i=>P+i*(W-2*P)/Math.max(pts.length-1,1);
