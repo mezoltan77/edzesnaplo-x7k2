@@ -196,17 +196,19 @@ function render(){
   let grp='',step='',book='';
   BOOKS.forEach(([b,gs])=>gs.forEach(([g,items])=>{const i=items.indexOf(n);if(i>=0){book=b;grp=g;step=(i+1)+'. lépés'}}));
   if(!inf){box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px"><div style="font-weight:800;font-size:17px">'+n+'</div><div class="note" style="text-align:left;margin-bottom:8px">'+(book?book+' · '+grp+' · '+step:'')+'</div><p>Ehhez a gyakorlathoz a leírás és az ábra később készül.</p><button id="infoClose" style="width:100%">Bezárás</button></div>';box.style.display='block';document.getElementById('infoClose').onclick=()=>{box.style.display='none'};return}
-  box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px">'
-   +'<div style="font-weight:800;font-size:17px">'+n+'</div>'
+  const lvlHtml=inf.levels?'<div style="color:#22c55e;font-weight:700;text-align:center;margin:10px 0"><div>Gyakorlatszámok:</div><br>'+inf.levels.split(' · ').map(x=>'<div>- '+x+'</div>').join('')+'<br>'+'</div>':'';
+  box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px;position:relative">'
+   +'<button id="infoClose" title="Bezárás" style="position:absolute;top:8px;right:8px;width:36px;height:36px;font-weight:800;color:#fb923c">✕</button>'
+   +'<div style="font-weight:800;font-size:17px;padding-right:44px">'+n+'</div>'
    +'<div class="note" style="text-align:left;margin-bottom:8px">'+(book?book+' · ':'')+grp+' · '+step+'</div>'
-   +(inf.levels?'<p style="color:#22c55e;font-weight:700"><b>Gyakorlatszámok:</b> '+inf.levels+'</p>':'')
+   +lvlHtml
+   +'<img src="'+inf.img+'" alt="'+n+'" style="width:100%;border-radius:8px;display:block;margin:10px 0">'
    +'<p><b>Kiinduló helyzet:</b> '+inf.start+'</p>'
    +'<p><b>Mozgás:</b> '+inf.move+'</p>'
    +'<p><b>Mire figyelj:</b> '+inf.focus+'</p>'
    +'<p><b>Gyakori hiba:</b> '+inf.mistake+'</p>'
    +'<p><b>Továbblépési cél:</b> '+inf.goal+'</p>'
-   +'<img src="'+inf.img+'" alt="'+n+'" style="width:100%;border-radius:8px;display:block;margin:10px 0">'
-   +'<button id="infoClose" style="width:100%">Bezárás</button></div>';
+   +'</div>';
   box.style.display='block';
   document.getElementById('infoClose').onclick=()=>{box.style.display='none'};
  };
