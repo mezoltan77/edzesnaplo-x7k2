@@ -163,7 +163,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v61</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v62</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   return;
@@ -171,8 +171,8 @@ function render(){
  const mins=Math.max(0,Math.round((Date.now()-S.current.start)/60000));
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
- const curEx=(S.last&&exs.includes(S.last))?S.last:exs[0];
- const exItem=(n,inList,num)=>'<div class="exItem"'+(inList&&n===curEx?' id="exActive"':'')+' data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer'+(n===curEx?';background:#3b82f6;color:#fff;border-radius:8px;font-weight:700':'')+'">'+(num?num+'. ':'')+n+'</div>';
+ const curEx=(S.selected&&exs.includes(S.selected))?S.selected:((S.last&&exs.includes(S.last))?S.last:exs[0]);
+ const exItem=(n,inList,num)=>'<div class="exItem"'+(inList&&n===curEx?' id="exActive"':'')+' data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer'+(n===curEx?';background:#22c55e;color:#fff;border-radius:8px;font-weight:700':'')+'">'+(num?num+'. ':'')+n+'</div>';
  const panel='<div style="font-weight:800;color:#9aa7c2;padding:10px 12px 4px;font-size:13px">AKTÍV GYAKORLAT</div>'+exItem(curEx)
   +'<div class="exItem" data-n="__new" style="padding:12px;cursor:pointer;color:#22c55e;font-weight:700">+ Új gyakorlat…</div>'
   +BOOKS.map(([book,groups])=>'<div style="font-weight:800;color:#fff;background:#3b6fe0;padding:10px 12px;font-size:18px;border-radius:8px;margin:10px 6px 2px">'+book+'</div>'
@@ -228,7 +228,7 @@ function render(){
  };
  document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');const open=pn.style.display==='none';pn.style.display=open?'block':'none';if(open){const a=document.getElementById('exActive');if(a)a.scrollIntoView({block:'center'})}};
  document.querySelectorAll('.exItem').forEach(el=>el.onclick=()=>{
-  exSel.value=el.dataset.n;
+  exSel.value=el.dataset.n;if(el.dataset.n!=='__new'){S.selected=el.dataset.n;save()}
   document.getElementById('exBtn').textContent=(el.dataset.n==='__new'?'+ Új gyakorlat…':el.dataset.n)+' ▾';
   document.getElementById('exPanel').style.display='none';document.getElementById('infoBox').style.display='none';
   document.getElementById('newBox').style.display=el.dataset.n==='__new'?'block':'none';
