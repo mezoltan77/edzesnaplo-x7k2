@@ -73,7 +73,7 @@ function prevEntries(name,side){
  }
  return null;
 }
-function groupedRows(exercises,workoutIdx){
+function groupedRows(exercises,workoutIdx,reverse){
  const groups=[],map={};
  exercises.forEach((e,idx)=>{
   if(!map[e.name]){map[e.name]={};groups.push(e.name)}
@@ -82,7 +82,7 @@ function groupedRows(exercises,workoutIdx){
   map[e.name][side].push({e,idx});
  });
  let h='';
- groups.forEach((name,gi)=>{
+ (reverse?[...groups].reverse():groups).forEach(name=>{const gi=groups.indexOf(name);
   h+='<div class="row"><span style="font-size:19px;font-weight:800;color:#3b82f6">'+(gi+1)+'. '+name+'</span><span></span></div>';
   Object.keys(map[name]).forEach(side=>{
    if(side)h+='<div class="row"><span>&nbsp;&nbsp;'+side+' oldal</span><span></span></div>';
@@ -183,7 +183,7 @@ function render(){
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
-  h+=groupedRows(S.current.exercises,-1);
+  h+=groupedRows(S.current.exercises,-1,true);
   h+='</div>';
  }
  h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#fb923c">Edzés megszakítása (kezdés törlése)</button></div>';
@@ -198,8 +198,7 @@ function render(){
   if(!inf){box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px"><div style="font-weight:800;font-size:17px">'+n+'</div><div class="note" style="text-align:left;margin-bottom:8px">'+(book?book+' · '+grp+' · '+step:'')+'</div><p>Ehhez a gyakorlathoz a leírás és az ábra később készül.</p><button id="infoClose" style="width:100%">Bezárás</button></div>';box.style.display='block';document.getElementById('infoClose').onclick=()=>{box.style.display='none'};return}
   const lvlHtml=inf.levels?'<div style="color:#22c55e;font-weight:700;text-align:center;margin:10px 0"><div>Gyakorlatszámok:</div><br>'+inf.levels.split(' · ').map(x=>'<div>- '+x+'</div>').join('')+'<br>'+'</div>':'';
   box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px;position:relative">'
-   +'<button id="infoClose" title="Bezárás" style="position:absolute;top:8px;right:8px;width:36px;height:36px;font-weight:800;color:#fb923c">✕</button>'
-   +'<div style="font-weight:800;font-size:17px;padding-right:44px">'+n+'</div>'
+   +'<div style="font-weight:800;font-size:17px;">'+n+'</div>'
    +'<div class="note" style="text-align:left;margin-bottom:8px">'+(book?book+' · ':'')+grp+' · '+step+'</div>'
    +lvlHtml
    +'<img src="'+inf.img+'" alt="'+n+'" style="width:100%;border-radius:8px;display:block;margin:10px 0">'
@@ -210,7 +209,6 @@ function render(){
    +'<p><b>Továbblépési cél:</b> '+inf.goal+'</p>'
    +'</div>';
   box.style.display='block';
-  document.getElementById('infoClose').onclick=()=>{box.style.display='none'};
  };
  document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');pn.style.display=pn.style.display==='none'?'block':'none'};
  document.querySelectorAll('.exItem').forEach(el=>el.onclick=()=>{
