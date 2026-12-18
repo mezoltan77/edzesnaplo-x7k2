@@ -167,12 +167,12 @@ function render(){
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
  const curEx=(S.last&&exs.includes(S.last))?S.last:exs[0];
- const exItem=n=>'<div class="exItem" data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer'+(n===curEx?';background:#3b82f6;color:#fff;border-radius:8px;font-weight:700':'')+'">'+n+'</div>';
+ const exItem=(n,inList)=>'<div class="exItem"'+(inList&&n===curEx?' id="exActive"':'')+' data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer'+(n===curEx?';background:#3b82f6;color:#fff;border-radius:8px;font-weight:700':'')+'">'+n+'</div>';
  const panel='<div style="font-weight:800;color:#9aa7c2;padding:10px 12px 4px;font-size:13px">AKTÍV GYAKORLAT</div>'+exItem(curEx)
   +'<div class="exItem" data-n="__new" style="padding:12px;cursor:pointer;color:#22c55e;font-weight:700">+ Új gyakorlat…</div>'
   +BOOKS.map(([book,groups])=>'<div style="font-weight:800;color:#fff;background:#3b6fe0;padding:10px 12px;font-size:18px;border-radius:8px;margin:10px 6px 2px">'+book+'</div>'
-   +groups.map(([g,items])=>'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">'+g+'</div>'+items.map(exItem).join('')).join('')).join('')
-  +(S.custom.length?'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">Saját gyakorlatok</div>'+S.custom.map(exItem).join(''):'');
+   +groups.map(([g,items])=>'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">'+g+'</div>'+items.map(n=>exItem(n,true)).join('')).join('')).join('')
+  +(S.custom.length?'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">Saját gyakorlatok</div>'+S.custom.map(n=>exItem(n,true)).join(''):'');
  h+='<div class="frame"><input type="hidden" id="exSel" value="'+curEx+'"><div style="display:flex;gap:8px;margin-bottom:8px"><button id="exBtn" style="flex:1;box-sizing:border-box;text-align:left;font-size:17px">'+curEx+' ▾</button><button id="infoBtn" title="Gyakorlat leírása" style="width:48px;font-weight:800;color:#3b82f6;font-size:18px">i</button></div><div id="infoBox" style="display:none;margin-bottom:8px"></div><div id="exPanel" style="display:none;max-height:55vh;overflow-y:auto;background:#0b1020;border:1px solid #334;border-radius:10px;margin-bottom:8px">'+panel+'</div><div class="sel">';
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option><option value="p">p</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
@@ -210,7 +210,7 @@ function render(){
    +'</div>';
   box.style.display='block';
  };
- document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');pn.style.display=pn.style.display==='none'?'block':'none'};
+ document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');const open=pn.style.display==='none';pn.style.display=open?'block':'none';if(open){const a=document.getElementById('exActive');if(a)a.scrollIntoView({block:'center'})}};
  document.querySelectorAll('.exItem').forEach(el=>el.onclick=()=>{
   exSel.value=el.dataset.n;
   document.getElementById('exBtn').textContent=(el.dataset.n==='__new'?'+ Új gyakorlat…':el.dataset.n)+' ▾';
