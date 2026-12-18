@@ -177,7 +177,9 @@ function render(){
     const on=chosen.includes(el.dataset.n);
     el.style.background=on?'#22c55e':'';el.style.color=on?'#fff':'';el.style.fontWeight=on?'700':'';
    });
-   document.getElementById('planSel').textContent=chosen.length?('Kiválasztva: '+chosen.map((n,j)=>(j+1)+'. '+n).join(' · ')):'Még nincs kiválasztott gyakorlat.';
+   document.getElementById('planSel').innerHTML=chosen.length?('Kiválasztott sorrend:<br>'+chosen.map((n,j)=>(j+1)+'. '+n+' <button class="planUp" data-j="'+j+'" style="padding:1px 8px">↑</button> <button class="planDown" data-j="'+j+'" style="padding:1px 8px">↓</button>').join('<br>')):'Még nincs kiválasztott gyakorlat.';
+   document.querySelectorAll('.planUp').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j>0){[chosen[j-1],chosen[j]]=[chosen[j],chosen[j-1]];paint()}});
+   document.querySelectorAll('.planDown').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j<chosen.length-1){[chosen[j+1],chosen[j]]=[chosen[j],chosen[j+1]];paint()}});
   };
   document.querySelectorAll('.planItem').forEach(el=>el.onclick=()=>{
    const n=el.dataset.n;const i=chosen.indexOf(n);
@@ -210,7 +212,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v68</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v69</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
