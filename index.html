@@ -144,7 +144,7 @@ function render(){
   return;
  }
  if(view==='list'){
-  let h='<div class="frame"><h2>Előzmények</h2>';
+  let h='<div class="frame"><h2 style="text-align:center;font-size:26px">Előzmények</h2><button class="primary" id="backBtn" style="margin-bottom:12px">Vissza</button>';
   if(!S.workouts.length)h+='<div class="prev">Még nincs rögzített edzés.</div>';
   [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
    const mins=w.end?Math.round((w.end-w.start)/60000):0;
@@ -152,7 +152,7 @@ function render(){
    h+=groupedRows(w.exercises,i);
    h+='<div style="text-align:right;margin:6px 0 12px"><button data-del="'+i+'" style="color:#fb923c">Nap törlése</button></div>';
   });
-  h+='<button class="primary" id="backBtn">Vissza</button></div>';
+  h+='</div>';
   app.innerHTML=h;
   document.getElementById('backBtn').onclick=()=>{view='main';render()};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
