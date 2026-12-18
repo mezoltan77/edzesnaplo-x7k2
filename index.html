@@ -210,7 +210,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v67</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v68</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
