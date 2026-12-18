@@ -181,12 +181,12 @@ function render(){
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
+ h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
   h+=groupedRows(S.current.exercises,-1,true);
   h+='</div>';
  }
- h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button><button id="cancelBtn" onclick="cancelWorkout(this)" style="width:100%;margin-top:8px;color:#fb923c">Edzés megszakítása (kezdés törlése)</button></div>';
  app.innerHTML=h;
  const exSel=document.getElementById('exSel');
  document.getElementById('infoBtn').onclick=()=>{
