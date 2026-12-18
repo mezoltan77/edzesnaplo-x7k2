@@ -163,7 +163,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v62</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v63</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   return;
@@ -232,7 +232,7 @@ function render(){
   document.getElementById('exBtn').textContent=(el.dataset.n==='__new'?'+ Új gyakorlat…':el.dataset.n)+' ▾';
   document.getElementById('exPanel').style.display='none';document.getElementById('infoBox').style.display='none';
   document.getElementById('newBox').style.display=el.dataset.n==='__new'?'block':'none';
-  drawReps();
+  if(el.dataset.n==='__new'){drawReps()}else{render()}
  });
  function drawReps(){
   const name=exSel.value==='__new'?'':exSel.value;
