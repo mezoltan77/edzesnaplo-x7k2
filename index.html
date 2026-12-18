@@ -66,7 +66,7 @@ function prevOf(name,side){
  return null;
 }
 let selSets=3;let view='main';let delMode=false;
-const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Edzések</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés letöltése</button><button onclick="document.getElementById(\'importFile\').click()">Mentés visszaállítása</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="backupImport(this)"></div>';
+const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Előzmények</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés letöltése</button><button onclick="document.getElementById(\'importFile\').click()">Mentés visszaállítása</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="backupImport(this)"></div>';
 function fmtVal(v,unit){
  if(unit==='p')return Math.floor(v/60)+'p '+(v%60)+'mp';
  return v+' '+(unit||'db');
@@ -144,7 +144,7 @@ function render(){
   return;
  }
  if(view==='list'){
-  let h='<div class="frame"><h2>Edzések</h2>';
+  let h='<div class="frame"><h2>Előzmények</h2>';
   if(!S.workouts.length)h+='<div class="prev">Még nincs rögzített edzés.</div>';
   [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
    const mins=w.end?Math.round((w.end-w.start)/60000):0;
@@ -164,18 +164,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Edzés kezdete</button></div>'+BTNS;
-  if(S.workouts.length){
-   h+='<div class="frame hist"><h2 style="color:#fff;font-size:18px">Előzmények</h2>';
-   h+='<div class="btns" style="margin-bottom:10px"><button onclick="delMode=!delMode;render()">Előzmények törlése</button><button onclick="deleteAllHistory(this)" style="color:#fb923c">Összes előzmény törlése</button></div>';
-   if(delMode)h+='<div class="btns" style="margin-bottom:10px"><button onclick="deleteSelectedDays()" style="color:#fb923c">Kijelölt napok törlése</button></div>';
-   [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
-    const mins=w.end?Math.round((w.end-w.start)/60000):0;
-    h+='<div class="row"><span>'+(delMode?'<input type="checkbox" class="daySel" value="'+new Date(w.start).toDateString()+'"> ':'')+fmtD(w.start)+'</span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
-    h+=groupedRows(w.exercises,i);
-   });
-   h+='</div>';
-  }
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS;
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   return;
