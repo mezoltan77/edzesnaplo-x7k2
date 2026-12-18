@@ -177,7 +177,7 @@ function render(){
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option><option value="p">p</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="timerBtn" style="flex:1;font-size:17px">⏱ Időmérés indítása</button><div id="timerDisp" style="flex:1;text-align:center;font-size:24px;font-weight:800;color:#22c55e">0:00</div></div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
@@ -208,6 +208,17 @@ function render(){
    +'<p><b>Továbblépési cél:</b> '+inf.goal+'</p>'
    +'</div>';
   box.style.display='block';
+ };
+ let tStart=0,tInt=null;
+ document.getElementById('timerBtn').onclick=()=>{
+  const btn=document.getElementById('timerBtn'),disp=document.getElementById('timerDisp');
+  if(tInt){clearInterval(tInt);tInt=null;const sec=Math.round((Date.now()-tStart)/1000);
+   const u=document.getElementById('unitSel').value;
+   if(u==='p'){document.getElementById('rep1').value=Math.floor(sec/60);document.getElementById('rep2').value=sec%60}
+   else if(u==='mp'){document.getElementById('rep1').value=sec}
+   btn.textContent='⏱ Időmérés indítása';disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  }else{tStart=Date.now();btn.textContent='⏹ Leállítás';
+   tInt=setInterval(()=>{const sec=Math.floor((Date.now()-tStart)/1000);disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},250);}
  };
  document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');const open=pn.style.display==='none';pn.style.display=open?'block':'none';if(open){const a=document.getElementById('exActive');if(a)a.scrollIntoView({block:'center'})}};
  document.querySelectorAll('.exItem').forEach(el=>el.onclick=()=>{
