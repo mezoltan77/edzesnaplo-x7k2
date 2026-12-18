@@ -181,7 +181,9 @@ function render(){
  const mins=Math.max(0,Math.round((Date.now()-S.current.start)/60000));
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
- h+='<div class="frame"><select id="exSel" style="width:100%;box-sizing:border-box;margin-bottom:8px">'+exs.map(n=>'<option>'+n+'</option>').join('')+'<option value="__new">+ Új gyakorlat…</option></select><div class="sel">';
+ const groups=PRESET.map(([g,items])=>'<optgroup label="'+g+'">'+items.map(n=>'<option'+(n===S.last?' selected':'')+'>'+n+'</option>').join('')+'</optgroup>').join('');
+ const customOpts=S.custom.length?'<optgroup label="Saját gyakorlatok">'+S.custom.map(n=>'<option'+(n===S.last?' selected':'')+'>'+n+'</option>').join('')+'</optgroup>':'';
+ h+='<div class="frame"><select id="exSel" style="width:100%;box-sizing:border-box;margin-bottom:8px">'+groups+customOpts+'<option value="__new">+ Új gyakorlat…</option></select><div class="sel">';
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option><option value="p">p</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
