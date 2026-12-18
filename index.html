@@ -88,7 +88,7 @@ function groupedRows(exercises,workoutIdx,reverse){
    const vals=entries.flatMap(({e})=>e.sets);
    const unit=entries[0].e.unit;
    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+entries[entries.length-1].idx+',this)" title="Utolsó sorozat törlése" style="padding:1px 6px;color:#fb923c">🗑</button>';
-   h+='<div style="padding:3px 0;line-height:1.35"><span style="font-size:17px;font-weight:800;color:#3b82f6">'+(gi+1)+'. '+name+(side?' ('+side+' oldal)':'')+':</span> '+vals.join(' - ')+' '+unit+del+'</div>';
+   h+='<div style="padding:3px 0;line-height:1.35"><span style="font-size:17px;font-weight:800;color:#3b82f6">'+(gi+1)+'. '+name+(side?' ('+side+' oldal)':'')+':</span><br>'+vals.join(' - ')+' '+unit+del+'</div>';
   });
  });
  return h;
@@ -162,7 +162,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v64</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v65</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   return;
