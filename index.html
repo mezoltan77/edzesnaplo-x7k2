@@ -174,10 +174,10 @@ function render(){
    +groups.map(([g,items])=>'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">'+g+'</div>'+items.map(n=>exItem(n,true)).join('')).join('')).join('')
   +(S.custom.length?'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">Saját gyakorlatok</div>'+S.custom.map(n=>exItem(n,true)).join(''):'');
  h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()" style="margin-bottom:12px">Edzés vége</button><input type="hidden" id="exSel" value="'+curEx+'"><div style="display:flex;gap:8px;margin-bottom:8px"><button id="exBtn" style="flex:1;box-sizing:border-box;text-align:left;font-size:17px">'+curEx+' ▾</button><button id="infoBtn" title="Gyakorlat leírása" style="width:48px;font-weight:800;color:#3b82f6;font-size:18px">i</button></div><div id="infoBox" style="display:none;margin-bottom:8px"></div><div id="exPanel" style="display:none;max-height:55vh;overflow-y:auto;background:#0b1020;border:1px solid #334;border-radius:10px;margin-bottom:8px">'+panel+'</div><div class="sel">';
- h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option><option value="p">p</option></select>';
+ h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button id="timerBtn" style="flex:1;font-size:17px">⏱ Időmérés indítása</button><div id="timerDisp" style="flex:1;text-align:center;font-size:24px;font-weight:800;color:#22c55e">0:00</div></div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div id="timerRow" style="display:none;gap:8px;align-items:center;margin-top:8px"><button id="timerBtn" style="flex:1;font-size:17px">⏱ Időmérés indítása</button><div id="timerDisp" style="flex:1;text-align:center;font-size:24px;font-weight:800;color:#22c55e">0:00</div></div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
@@ -232,13 +232,13 @@ function render(){
  function drawReps(){
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
-  document.getElementById('unitSel').value=(name&&S.units[name])||S.lastUnit||'db';
+  const su=(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
   const pe=name?prevEntries(name,document.getElementById('sideSel').value):null;
   document.getElementById('progBox').innerHTML=pe?pe.list.map(e=>'<div class="row" style="color:#22c55e;font-weight:700"><span>'+e.name+(e.side?' · '+e.side+' oldal':'')+'</span><span>'+e.sets.map(v=>fmtVal(v,e.unit)).join(' / ')+'</span></div>').join('')+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>':'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' / ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
-  document.getElementById('rep2').style.display=u==='p'?'block':'none';
-  document.getElementById('rep1').placeholder=u==='p'?'p':'Adatbevitel';
+  document.getElementById('rep2').style.display='none';document.getElementById('timerRow').style.display=u==='mp'?'flex':'none';
+  document.getElementById('rep1').placeholder='Adatbevitel';
   document.querySelectorAll('.rep').forEach(inp=>inp.oninput=drawSum);
   drawSum();
  }
