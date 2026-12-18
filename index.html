@@ -179,9 +179,8 @@ function render(){
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div>';
  h+='<div class="prev" id="sumBox"></div>';
- h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
+ h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button><button class="big" id="endBtn" onclick="endWorkout()" style="margin-top:14px">Edzés vége</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
- h+='<div class="frame"><button class="big" id="endBtn" onclick="endWorkout()">Edzés vége</button></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
   h+=groupedRows(S.current.exercises,-1,true);
@@ -300,6 +299,7 @@ window.saveExercise=function(){
  S.usage[name]=(S.usage[name]||0)+1;S.last=name;save();render();
 };
 window.endWorkout=function(){
+ if(!confirm('Biztosan lezárod az edzést?'))return;
  if(S.current&&S.current.exercises.length){S.current.end=Date.now();S.workouts.push(S.current)}
  S.current=null;save();render();
 };
