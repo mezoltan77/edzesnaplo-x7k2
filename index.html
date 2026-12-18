@@ -98,7 +98,7 @@ function render(){
  const app=document.getElementById('app');
  if(view==='prog'){
   const names=[...new Set(S.workouts.flatMap(w=>w.exercises.map(e=>e.name+(e.side?' ('+e.side+')':''))))].sort((a,b)=>a.localeCompare(b,'hu'));
-  let h='<div class="frame"><h2>Gyakorlatok – progresszió</h2>';
+  let h='<div class="frame"><h2 style="text-align:center">Gyakorlatok – progresszió</h2>';
   if(!names.length)h+='<div class="prev">Még nincs rögzített gyakorlat.</div>';
   else{
    h+='<select id="progSel" style="width:100%">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><div id="chartBox" style="overflow:auto;margin-top:10px;height:240px;touch-action:pan-x pan-y"></div><div id="progRows"></div>';
@@ -110,10 +110,15 @@ function render(){
   if(sel){
    const draw=()=>{
     const label=sel.value;
-    const pts=[];
+    const byDay={};
     S.workouts.forEach(w=>w.exercises.forEach(e=>{
-     if(e.name+(e.side?' ('+e.side+')':'')===label)pts.push({d:w.start,total:e.sets.reduce((a,b)=>a+b,0),sets:e.sets,unit:e.unit||'db'});
+     if(e.name+(e.side?' ('+e.side+')':'')===label){
+      const day=new Date(w.start).toLocaleDateString('hu-HU');
+      if(!byDay[day])byDay[day]={d:w.start,vals:[],sets:[],unit:e.unit||'db'};
+      byDay[day].vals.push(...e.sets);byDay[day].sets.push(...e.sets);
+     }
     }));
+    const pts=Object.values(byDay).sort((a,b)=>a.d-b.d).map(x=>({d:x.d,total:Math.round(x.vals.reduce((a,b)=>a+b,0)/x.vals.length*10)/10,sets:x.sets,unit:x.unit}));
     const W=Math.max(560,pts.length*100),H=240,P=36;
     const max=Math.max(...pts.map(x=>x.total),1);
     const X=i=>P+i*(W-2*P)/Math.max(pts.length-1,1);
