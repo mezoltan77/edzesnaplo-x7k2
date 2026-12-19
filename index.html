@@ -212,7 +212,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v71</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v72</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -271,13 +271,13 @@ function render(){
  let tStart=0,tInt=null;
  document.getElementById('timerBtn').onclick=()=>{
   const btn=document.getElementById('timerBtn'),disp=document.getElementById('timerDisp');
-  if(tInt){clearInterval(tInt);tInt=null;const sec=Math.round((Date.now()-tStart)/1000);
+  if(tInt){clearInterval(tInt);tInt=null;const sec=Math.max(0,Math.round((Date.now()-tStart)/1000)-5);
    const u=document.getElementById('unitSel').value;
    if(u==='p'){document.getElementById('rep1').value=Math.floor(sec/60);document.getElementById('rep2').value=sec%60}
    else if(u==='mp'){document.getElementById('rep1').value=sec}
    btn.textContent='⏱ Időmérés indítása';btn.style.background='#243155';btn.style.color='#e8ecf5';disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   }else{tStart=Date.now();btn.textContent='⏹ Leállítás';btn.style.background='#fb923c';btn.style.color='#0b1020';
-   tInt=setInterval(()=>{const sec=Math.floor((Date.now()-tStart)/1000);disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},250);}
+   tInt=setInterval(()=>{const sec=Math.floor((Date.now()-tStart)/1000)-5;disp.textContent=sec<0?String(sec):Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},250);disp.textContent='-5';}
  };
  document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');const open=pn.style.display==='none';pn.style.display=open?'block':'none';if(open){const a=document.getElementById('exActive');if(a)a.scrollIntoView({block:'center'})}};
  document.querySelectorAll('.exItem').forEach(el=>el.onclick=()=>{
