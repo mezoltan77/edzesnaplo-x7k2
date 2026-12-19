@@ -212,7 +212,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v69</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v70</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -235,7 +235,7 @@ function render(){
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div id="timerRow" style="display:none;gap:8px;align-items:center;margin-top:8px"><button id="timerBtn" style="flex:1;font-size:17px;padding:14px;border:2px solid #3b82f6;border-radius:10px;background:#243155;color:#e8ecf5;font-weight:700">⏱ Időmérés indítása</button><div id="timerDisp" style="flex:1;text-align:center;font-size:24px;font-weight:800;color:#22c55e">0:00</div></div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div id="timerRow" style="display:none;gap:8px;align-items:center;margin-top:8px"><button id="timerBtn" style="flex:1;font-size:17px;padding:14px;height:58px;box-sizing:border-box;border:2px solid #3b82f6;border-radius:10px;background:#243155;color:#e8ecf5;font-weight:700">⏱ Időmérés indítása</button><div id="timerDisp" style="flex:1;text-align:center;font-size:24px;font-weight:800;color:#22c55e">0:00</div></div>';
  h+='<div class="prev" id="sumBox"></div>';
  h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
@@ -275,8 +275,8 @@ function render(){
    const u=document.getElementById('unitSel').value;
    if(u==='p'){document.getElementById('rep1').value=Math.floor(sec/60);document.getElementById('rep2').value=sec%60}
    else if(u==='mp'){document.getElementById('rep1').value=sec}
-   btn.textContent='⏱ Időmérés indítása';disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  }else{tStart=Date.now();btn.textContent='⏹ Leállítás';
+   btn.textContent='⏱ Időmérés indítása';btn.style.background='#243155';btn.style.color='#e8ecf5';disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  }else{tStart=Date.now();btn.textContent='⏹ Leállítás';btn.style.background='#fb923c';btn.style.color='#0b1020';
    tInt=setInterval(()=>{const sec=Math.floor((Date.now()-tStart)/1000);disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},250);}
  };
  document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');const open=pn.style.display==='none';pn.style.display=open?'block':'none';if(open){const a=document.getElementById('exActive');if(a)a.scrollIntoView({block:'center'})}};
