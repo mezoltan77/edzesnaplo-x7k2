@@ -59,7 +59,7 @@ function prevOf(name,side){
  }
  return null;
 }
-let selSets=3;let view='main';let planIdx=0;let delMode=false;
+let view='main';let planIdx=0;
 const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Előzmények</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés letöltése</button><button onclick="document.getElementById(\'importFile\').click()">Mentés visszaállítása</button><input type="file" id="importFile" accept="*/*" style="display:none" onchange="backupImport(this)"></div>';
 function fmtVal(v,unit){
  if(unit==='p')return Math.floor(v/60)+'p '+(v%60)+'mp';
@@ -212,7 +212,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v74</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v75</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -237,7 +237,7 @@ function render(){
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
  h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div id="timerRow" style="display:none;gap:8px;align-items:center;margin-top:8px"><button id="timerBtn" style="flex:1;text-align:center;display:flex;align-items:center;justify-content:center;font-size:17px;padding:14px;height:58px;box-sizing:border-box;border:2px solid #3b82f6;border-radius:10px;background:#243155;color:#e8ecf5;font-weight:700">⏱ Időmérés indítása</button><div id="timerDisp" style="flex:1;text-align:center;font-size:24px;font-weight:800;color:#22c55e">0:00</div></div>';
  h+='<div class="prev" id="sumBox"></div>';
- h+='<button class="primary" id="saveEx" onclick="saveExercise()">Gyakorlat mentése</button></div>';
+ h+='<button class="primary" id="saveEx">Gyakorlat mentése</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
@@ -336,41 +336,16 @@ function render(){
   save();render();
  };
 }
-window.deleteAllHistory=function(btn){
- if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='Biztos? Koppints újra';return}
- S.workouts=[];delMode=false;save();render();
-};
-window.deleteSelectedDays=function(){
- const days=[...document.querySelectorAll('.daySel:checked')].map(c=>c.value);
- if(!days.length)return;
- S.workouts=S.workouts.filter(w=>!days.includes(new Date(w.start).toDateString()));
- delMode=false;save();render();
-};
 window.deleteEntry=function(wi,idx,btn){
  if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='Biztos?';return}
  if(wi===-1)S.current.exercises.splice(idx,1);
  else S.workouts[wi].exercises.splice(idx,1);
  save();render();
 };
-window.saveExercise=function(){
- const exSel=document.getElementById('exSel');let name=exSel.value;
- if(name==='__new'){name=document.getElementById('newName').value.trim();if(!name){alert('Írd be az új gyakorlat nevét.');return}if(!S.custom.includes(name))S.custom.push(name)}
- const unit0=document.getElementById('unitSel').value;
-  const rv1=parseInt(document.getElementById('rep1').value)||0,rv2=parseInt(document.getElementById('rep2').value)||0;
-  const sets=[unit0==='p'?rv1*60+rv2:rv1].filter(v=>v>0);
- if(!sets.length){document.getElementById('sumBox').innerHTML='<span class="neg">Írj be legalább egy darabszámot!</span>';return}
- const unit=document.getElementById('unitSel').value;S.units[name]=unit;S.lastUnit=unit;
- S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
- S.usage[name]=(S.usage[name]||0)+1;S.last=name;save();render();
-};
 window.endWorkout=function(){
  if(!confirm('Biztosan lezárod az edzést?'))return;
  if(S.current&&S.current.exercises.length){S.current.end=Date.now();S.workouts.push(S.current)}
  S.current=null;save();render();
-};
-window.cancelWorkout=function(btn){
- if(btn.dataset.arm){S.current=null;save();render()}
- else{btn.dataset.arm='1';btn.textContent='Biztos? Koppints újra a törléshez'}
 };
 render();
 
