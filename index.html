@@ -215,7 +215,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v85</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v86</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -295,8 +295,8 @@ function render(){
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   const su=(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
-  const pe=name?prevEntries(name,document.getElementById('sideSel').value):null;
-  document.getElementById('progBox').innerHTML=pe?'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+(pe.list[0].side?' ('+pe.list[0].side+' oldal)':'')+': '+pe.list.flatMap(e=>e.sets).join(' - ')+' '+pe.list[0].unit+'</div>'+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>':'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
+  const pe=name?prevEntries(name,''):null;
+  document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'1/'+(i+1)+' '+(g.side||'–')+': ':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' - ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
   document.getElementById('rep2').style.display='none';document.getElementById('timerRow').style.display=u==='mp'?'flex':'none';
