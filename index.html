@@ -89,7 +89,7 @@ function groupedRows(exercises,workoutIdx,reverse){
    const vals=entries.flatMap(({e})=>e.sets);
    const unit=entries[0].e.unit;
    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+entries[entries.length-1].idx+',this)" title="Utolsó sorozat törlése" style="padding:0 4px;color:#ff3b30;position:absolute;right:0;top:0;font-size:14px;line-height:1">✕</button>';
-   h+='<div style="position:relative;padding-right:28px">'+(Object.keys(map[name]).length>1||side?(gi+1)+'/'+(si+1)+' '+(side||'–')+': ':'')+vals.join(' - ')+' '+unit+del+'</div>';
+   h+='<div style="position:relative;padding-right:28px">'+(Object.keys(map[name]).length>1||side?'<span style="display:inline-block;width:48px">'+(gi+1)+'/'+(si+1)+'</span><span style="display:inline-block;width:62px">'+(side||'–')+':</span>':'')+vals.join(' - ')+' '+unit+del+'</div>';
   });
   h+='</div>';
  });
@@ -215,7 +215,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v88</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v89</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -296,7 +296,7 @@ function render(){
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   const su=(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
   const pe=name?prevEntries(name,''):null;
-  document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'1/'+(i+1)+' '+(g.side||'–')+': ':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
+  document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'<span style="display:inline-block;width:42px">1/'+(i+1)+'</span><span style="display:inline-block;width:68px">'+(g.side||'–')+':</span>':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' - ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
   document.getElementById('rep2').style.display='none';document.getElementById('timerRow').style.display=u==='mp'?'flex':'none';
