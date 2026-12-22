@@ -83,13 +83,15 @@ function groupedRows(exercises,workoutIdx,reverse){
  });
  let h='';
  (reverse?[...groups].reverse():groups).forEach(name=>{const gi=groups.indexOf(name);
+  h+='<div style="padding:3px 0;line-height:1.35"><span style="font-size:17px;font-weight:800;color:#3b82f6">'+(gi+1)+'. '+name+':</span>';
   Object.keys(map[name]).forEach((side,si)=>{
    const entries=map[name][side];
    const vals=entries.flatMap(({e})=>e.sets);
    const unit=entries[0].e.unit;
    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+entries[entries.length-1].idx+',this)" title="Utolsó sorozat törlése" style="padding:1px 6px;color:#fb923c;float:right">🗑</button>';
-   h+='<div style="padding:3px 0;line-height:1.35"><span style="font-size:17px;font-weight:800;color:#3b82f6">'+(gi+1)+(Object.keys(map[name]).length>1?'/'+(si+1):'')+'. '+name+(side?' ('+side+' oldal)':'')+':</span><br>'+vals.join(' - ')+' '+unit+del+'</div>';
+   h+='<br>'+(Object.keys(map[name]).length>1?(gi+1)+'/'+(si+1)+' '+(side||'')+': ':'')+vals.join(' - ')+' '+unit+del;
   });
+  h+='</div>';
  });
  return h;
 }
@@ -213,7 +215,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v79</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v80</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
