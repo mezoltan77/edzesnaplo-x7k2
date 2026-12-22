@@ -89,7 +89,7 @@ function groupedRows(exercises,workoutIdx,reverse){
    const vals=entries.flatMap(({e})=>e.sets);
    const unit=entries[0].e.unit;
    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+entries[entries.length-1].idx+',this)" title="Utolsó sorozat törlése" style="padding:0 4px;color:#ff3b30;position:absolute;right:0;top:0;font-size:14px;line-height:1">✕</button>';
-   h+='<div style="position:relative;padding-right:28px">'+(Object.keys(map[name]).length>1?(gi+1)+'/'+(si+1)+' '+(side||'')+': ':'')+vals.join(' - ')+' '+unit+del+'</div>';
+   h+='<div style="position:relative;padding-right:28px">'+(Object.keys(map[name]).length>1||side?(gi+1)+'/'+(si+1)+' '+(side||'–')+': ':'')+vals.join(' - ')+' '+unit+del+'</div>';
   });
   h+='</div>';
  });
@@ -205,7 +205,7 @@ function render(){
   h+='</div>';
   app.innerHTML=h;
   document.getElementById('backBtn').onclick=()=>{view='main';render()};
-  document.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>{const w=S.workouts.splice(+b.dataset.resume,1)[0];w.end=null;S.current=w;save();view='main';render()});
+  document.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>{const w=S.workouts[+b.dataset.resume];if(!confirm('Folytatod a(z) '+fmtD(w.start)+' edzést? A dátuma a mai napra kerül, az időtartam a szünet nélkül számolódik tovább.'))return;S.workouts.splice(+b.dataset.resume,1);const dur=Math.max(0,(w.end||w.start)-w.start);w.start=Date.now()-dur;w.end=null;S.current=w;save();view='main';render()});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
    const w=S.workouts[+b.dataset.del];
    if(confirm('Törlöd a(z) '+fmtD(w.start)+' edzést? Ez nem vonható vissza.')){
@@ -215,7 +215,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v81</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v82</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
