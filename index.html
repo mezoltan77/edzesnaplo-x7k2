@@ -59,7 +59,7 @@ function prevOf(name,side){
  }
  return null;
 }
-let view='main';let planIdx=0;
+let view='main';let planIdx=0;let nextSide=null,nextUnit=null;
 const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Előzmények</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés letöltése</button><button onclick="document.getElementById(\'importFile\').click()">Mentés visszaállítása</button><input type="file" id="importFile" accept="*/*" style="display:none" onchange="backupImport(this)"></div>';
 function fmtVal(v,unit){
  if(unit==='p')return Math.floor(v/60)+'p '+(v%60)+'mp';
@@ -73,7 +73,7 @@ function prevEntries(name,side){
  }
  return null;
 }
-function groupedRows(exercises,workoutIdx,reverse){
+function groupedRows(exercises,workoutIdx,reverse,currentName){
  const groups=[],map={};
  exercises.forEach((e,idx)=>{
   if(!map[e.name]){map[e.name]={};groups.push(e.name)}
@@ -83,13 +83,18 @@ function groupedRows(exercises,workoutIdx,reverse){
  });
  let h='';
  (reverse?[...groups].reverse():groups).forEach(name=>{const gi=groups.indexOf(name);
-  h+='<div style="padding:3px 0;line-height:1.35"><span style="font-size:17px;font-weight:800;color:#3b82f6">'+(gi+1)+'. '+name+':</span>';
+  const clickable=workoutIdx===-1;
+  const lastEntry=Object.values(map[name]).flat().sort((a,b)=>a.idx-b.idx).pop();
+  const enc=encodeURIComponent(name);
+  const isCur=clickable&&name===currentName;
+  h+='<div style="padding:3px 0;line-height:1.35;border-radius:8px'+(isCur?';background:rgba(34,197,94,.15);box-shadow:inset 0 0 0 2px #22c55e':'')+'"><span '+(clickable?'class="todayPick" data-n="'+enc+'" data-side="'+(lastEntry.e.side||'')+'" data-unit="'+(lastEntry.e.unit||'db')+'" title="Aktuálissá tétel" ':'')+'style="font-size:17px;font-weight:800;color:#3b82f6'+(clickable?';cursor:pointer':'')+'">'+(gi+1)+'. '+name+':'+(isCur?'<span style="color:#22c55e;font-size:13px"> ● aktív</span>':'')+'</span>';
   Object.keys(map[name]).forEach((side,si)=>{
    const entries=map[name][side];
    const vals=entries.flatMap(({e})=>e.sets);
    const unit=entries[0].e.unit;
    const del=workoutIdx===undefined?'':' <button onclick="deleteEntry('+workoutIdx+','+entries[entries.length-1].idx+',this)" title="Utolsó sorozat törlése" style="padding:0 4px;color:#ff3b30;position:absolute;right:0;top:0;font-size:14px;line-height:1">✕</button>';
-   h+='<div style="position:relative;padding-right:28px">'+(Object.keys(map[name]).length>1||side?'<span style="display:inline-block;width:48px">'+(gi+1)+'/'+(si+1)+'</span><span style="display:inline-block;width:62px">'+(side||'–')+':</span>':'')+vals.join(' - ')+' '+unit+del+'</div>';
+   const lastSideEntry=entries[entries.length-1].e;
+   h+='<div '+(clickable?'class="todayPick" data-n="'+enc+'" data-side="'+side+'" data-unit="'+(lastSideEntry.unit||'db')+'" title="Aktuálissá tétel" ':'')+'style="position:relative;padding-right:28px'+(clickable?';cursor:pointer':'')+'">'+(Object.keys(map[name]).length>1||side?'<span style="display:inline-block;width:48px">'+(gi+1)+'/'+(si+1)+'</span><span style="display:inline-block;width:62px">'+(side||'–')+':</span>':'')+vals.join(' - ')+' '+unit+del+'</div>';
   });
   h+='</div>';
  });
@@ -215,7 +220,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v94</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v95</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -225,7 +230,7 @@ function render(){
  const exs=allExercises();
  let h='<div class="sub">Kezdés: '+fmtT(S.current.start)+' · Folyamatban: '+mins+' perc</div>';
  const pool=(S.current.planExercises&&S.current.planExercises.length)?S.current.planExercises:exs;
- const curEx=(S.selected&&pool.includes(S.selected))?S.selected:pool[0];
+ const curEx=(S.selected&&(pool.includes(S.selected)||S.custom.includes(S.selected)||S.current.exercises.some(e=>e.name===S.selected)))?S.selected:pool[0];
  const exItem=(n,inList,num)=>'<div class="exItem"'+(inList&&n===curEx?' id="exActive"':'')+' data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer'+(n===curEx?';background:#22c55e;color:#fff;border-radius:8px;font-weight:700':'')+'">'+(num?num+'. ':'')+n+'</div>';
  const planEx=(S.current.planExercises&&S.current.planExercises.length)?S.current.planExercises:null;
  const panel='<div style="font-weight:800;color:#9aa7c2;padding:10px 12px 4px;font-size:13px">AKTÍV GYAKORLAT</div>'+exItem(curEx)
@@ -243,8 +248,8 @@ function render(){
  h+='<button class="primary" id="saveEx">Gyakorlat mentése</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
  if(S.current.exercises.length){
-  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2>';
-  h+=groupedRows(S.current.exercises,-1,true);
+  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2><div class="note">Kattints egy gyakorlatra, hogy aktuális legyen.</div>';
+  h+=groupedRows(S.current.exercises,-1,true,curEx);
   h+='</div>';
  }
  app.innerHTML=h;
@@ -286,7 +291,7 @@ function render(){
  };
  document.getElementById('exBtn').onclick=()=>{const pn=document.getElementById('exPanel');const open=pn.style.display==='none';pn.style.display=open?'block':'none';if(open){const a=document.getElementById('exActive');if(a)a.scrollIntoView({block:'center'})}};
  document.querySelectorAll('.exItem').forEach(el=>el.onclick=()=>{
-  exSel.value=el.dataset.n;if(el.dataset.n!=='__new'){S.selected=el.dataset.n;save()}
+  exSel.value=el.dataset.n;nextSide=null;nextUnit=null;if(el.dataset.n!=='__new'){S.selected=el.dataset.n;save()}
   document.getElementById('exBtn').textContent=(el.dataset.n==='__new'?'+ Új gyakorlat…':el.dataset.n)+' ▾';
   document.getElementById('exPanel').style.display='none';document.getElementById('infoBox').style.display='none';
   document.getElementById('newBox').style.display=el.dataset.n==='__new'?'block':'none';
@@ -295,7 +300,7 @@ function render(){
  function drawReps(){
   const name=exSel.value==='__new'?'':exSel.value;
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
-  const su=(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
+  const su=nextUnit||(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
   const pe=name?prevEntries(name,''):null;
   document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'<span style="display:inline-block;width:42px">1/'+(i+1)+'</span><span style="display:inline-block;width:68px">'+(g.side||'–')+':</span>':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' - ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
@@ -321,7 +326,8 @@ function render(){
   document.getElementById('sumBox').innerHTML=txt;
  }
  exSel.onchange=()=>{document.getElementById('newBox').style.display=exSel.value==='__new'?'block':'none';drawReps()};
- document.getElementById('unitSel').onchange=e=>{S.lastUnit=e.target.value;if(exSel.value!=='__new')S.units[exSel.value]=e.target.value;save();drawReps()};document.getElementById('sideSel').onchange=drawReps;
+ document.getElementById('unitSel').onchange=e=>{nextUnit=null;S.lastUnit=e.target.value;if(exSel.value!=='__new')S.units[exSel.value]=e.target.value;save();drawReps()};document.getElementById('sideSel').onchange=e=>{nextSide=e.target.value;drawReps()};
+ if(nextSide!==null)document.getElementById('sideSel').value=nextSide;
  drawReps();
  document.getElementById('saveEx').onclick=()=>{
   let name=exSel.value;
@@ -336,9 +342,18 @@ function render(){
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
   const unit=document.getElementById('unitSel').value; S.units[name]=unit;S.lastUnit=unit;
   S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
-  S.usage[name]=(S.usage[name]||0)+1;S.last=name;
+  S.usage[name]=(S.usage[name]||0)+1;S.last=name;nextSide=null;nextUnit=null;
   save();render();
  };
+ document.querySelectorAll('.todayPick').forEach(el=>el.onclick=e=>{
+  if(e.target.closest('button'))return;
+  if(tInt){alert('Az időmérő fut. Előbb állítsd le, utána válthatsz gyakorlatot.');return}
+  const name=decodeURIComponent(el.dataset.n),side=el.dataset.side||'',unit=(el.dataset.unit==='p'?'mp':(el.dataset.unit||'db'));
+  const typed=(document.getElementById('rep1').value||'').trim()||(document.getElementById('rep2').value||'').trim();
+  if(typed&&(name!==curEx||side!==document.getElementById('sideSel').value)&&!confirm('Beírt, még nem mentett adat van. Váltasz gyakorlatot, és eldobod?'))return;
+  S.selected=name;S.units[name]=unit;nextSide=side;nextUnit=unit;save();render();
+  const b=document.getElementById('exBtn');if(b&&b.scrollIntoView)b.scrollIntoView({block:'start'});
+ });
 }
 window.deleteEntry=function(wi,idx,btn){
  const ex=(wi===-1?S.current:S.workouts[wi]).exercises[idx];
