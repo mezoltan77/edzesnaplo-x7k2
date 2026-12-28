@@ -60,7 +60,7 @@ function prevOf(name,side){
  return null;
 }
 let view='main';let planIdx=0;let nextSide=null,nextUnit=null;
-const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Előzmények</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV export</button><button onclick="window.print()">PDF export</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés letöltése</button><button onclick="document.getElementById(\'importFile\').click()">Mentés visszaállítása</button><input type="file" id="importFile" accept="*/*" style="display:none" onchange="backupImport(this)"></div>';
+const BTNS='<div class="btns" style="margin-bottom:10px"><button onclick="view=view===\'list\'?\'main\':\'list\';render()">Előzmények</button><button onclick="view=view===\'prog\'?\'main\':\'prog\';render()">Gyakorlatok</button><button onclick="csvExport()">CSV</button><button onclick="window.print()">PDF</button></div><div class="btns" style="margin-bottom:10px"><button onclick="backupExport()">Mentés</button><button onclick="document.getElementById(\'importFile\').click()">Visszaállítás</button><input type="file" id="importFile" accept="*/*" style="display:none" onchange="backupImport(this)"></div>';
 function fmtVal(v,unit){
  if(unit==='p')return Math.floor(v/60)+'p '+(v%60)+'mp';
  return v+' '+(unit||'db');
@@ -104,8 +104,8 @@ function render(){
  const app=document.getElementById('app');
  if(view==='prog'){
   const names=[...new Set(S.workouts.flatMap(w=>w.exercises.map(e=>e.name)))].sort((a,b)=>a.localeCompare(b,'hu'));
-  let h='<div class="frame"><h2 style="text-align:center">Gyakorlatok – progresszió</h2>';
-  if(!names.length)h+='<div class="prev">Még nincs rögzített gyakorlat.</div>';
+  let h='<div class="frame"><h2 style="text-align:center">Progresszió</h2>';
+  if(!names.length)h+='<div class="prev">Még nincs gyakorlat.</div>';
   else{
    h+='<select id="progSel" style="width:100%">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><div id="chartBox" style="overflow:auto;margin-top:10px;height:240px;touch-action:pan-x pan-y"></div><div id="progRows"></div>';
   }
@@ -156,7 +156,7 @@ function render(){
    S.plans.forEach((pl,i)=>{
     h+='<button class="big planStart" data-i="'+i+'" style="width:100%;margin-top:10px">'+pl.name+'</button>';
     h+='<div style="font-size:13px;color:#9aa7c2;padding:4px 4px 2px">'+(pl.exercises.length?pl.exercises.map((n,j)=>(j+1)+'. '+n).join('<br>'):'Még nincs gyakorlat kiválasztva.')+'</div>';
-    h+='<button class="planEditBtn" data-i="'+i+'" style="width:100%;margin:4px 0 8px">Terv összeállítása</button>';
+    h+='<button class="planEditBtn" data-i="'+i+'" style="width:100%;margin:4px 0 8px">Összeállítás</button>';
    });
    h+='</div>';
    app.innerHTML=h;
@@ -176,7 +176,7 @@ function render(){
   h+=BOOKS.map(([book,groups])=>'<div style="font-weight:800;color:#fff;background:#3b6fe0;padding:10px 12px;font-size:18px;border-radius:8px;margin:10px 6px 2px">'+book+'</div>'
    +groups.map(([g,items])=>'<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">'+g+'</div>'+items.map((n,i)=>'<div class="planItem" data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer;border-radius:8px">'+(i+1)+'. '+n+'</div>').join('')).join('')).join('');
   if(S.custom.length)h+='<div style="font-weight:800;color:#3b82f6;padding:10px 12px 4px;font-size:17px">Saját gyakorlatok</div>'+S.custom.map((n,i)=>'<div class="planItem" data-n="'+n+'" style="padding:9px 12px 9px 28px;cursor:pointer;border-radius:8px">'+(i+1)+'. '+n+'</div>').join('');
-  h+='<button class="primary" id="planSave" style="margin-top:14px">Terv mentése</button><button id="planCancel" style="width:100%;margin-top:8px">Mégse</button></div>';
+  h+='<button class="primary" id="planSave" style="margin-top:14px">Mentés</button><button id="planCancel" style="width:100%;margin-top:8px">Mégse</button></div>';
   app.innerHTML=h;
   const chosen=[...pl.exercises];
   const paint=()=>{
@@ -200,7 +200,7 @@ function render(){
  }
  if(view==='list'){
   let h='<div class="frame"><h2 style="text-align:center;font-size:26px">Előzmények</h2><button class="primary" id="backBtn" style="margin-bottom:12px">Vissza</button>';
-  if(!S.workouts.length)h+='<div class="prev">Még nincs rögzített edzés.</div>';
+  if(!S.workouts.length)h+='<div class="prev">Még nincs edzés.</div>';
   [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
    const mins=w.end?Math.round((w.end-w.start)/60000):0;
    h+='<div class="row"><span><b>'+fmtD(w.start)+'</b></span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
@@ -220,7 +220,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v97</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v98</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -243,9 +243,9 @@ function render(){
  h+='<select id="unitSel" title="Mértékegység"><option value="db">db</option><option value="mp">mp</option></select>';
  h+='<select id="sideSel" title="Oldal"><option value="">– oldal</option><option value="Jobb">Jobb</option><option value="Bal">Bal</option></select></div>';
  h+='<div id="newBox" style="display:none;margin-top:8px"><input id="newName" placeholder="Új gyakorlat neve" style="width:100%;box-sizing:border-box"></div>';
- h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div id="timerRow" style="display:none;flex-direction:column;gap:8px;align-items:stretch;margin-top:8px"><div id="timerDisp" style="width:100%;text-align:center;font-size:72px;line-height:1.1;font-weight:800;color:#22c55e">0:00</div><button id="timerBtn" style="width:100%;text-align:center;display:flex;align-items:center;justify-content:center;font-size:17px;padding:14px;height:58px;box-sizing:border-box;border:2px solid #3b82f6;border-radius:10px;background:#243155;color:#e8ecf5;font-weight:700">⏱ Időmérés indítása</button></div>';
+ h+='<div class="prev" id="prevBox"></div><div class="reps" id="repsBox">'+'<input inputmode="numeric" type="text" placeholder="Adatbevitel" class="rep" id="rep1"><input inputmode="numeric" type="text" placeholder="mp" class="rep" id="rep2" style="display:none">'+'</div><div id="timerRow" style="display:none;flex-direction:column;gap:8px;align-items:stretch;margin-top:8px"><div id="timerDisp" style="width:100%;text-align:center;font-size:72px;line-height:1.1;font-weight:800;color:#22c55e">0:00</div><button id="timerBtn" style="width:100%;text-align:center;display:flex;align-items:center;justify-content:center;font-size:17px;padding:14px;height:58px;box-sizing:border-box;border:2px solid #3b82f6;border-radius:10px;background:#243155;color:#e8ecf5;font-weight:700">⏱ Indítás</button></div>';
  h+='<div class="prev" id="sumBox"></div>';
- h+='<button class="primary" id="saveEx">Gyakorlat mentése</button></div>';
+ h+='<button class="primary" id="saveEx">Mentés</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
  if(S.current.exercises.length){
   h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2><div class="note">Kattints egy gyakorlatra, hogy aktuális legyen.</div>';
@@ -260,7 +260,7 @@ function render(){
   const n=exSel.value;const inf=INFO[n];
   let grp='',step='',book='';
   BOOKS.forEach(([b,gs])=>gs.forEach(([g,items])=>{const i=items.indexOf(n);if(i>=0){book=b;grp=g;step=(i+1)+'. lépés'}}));
-  if(!inf){box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px"><div style="font-weight:800;font-size:17px">'+n+'</div><div class="note" style="text-align:left;margin-bottom:8px">'+(book?book+' · '+grp+' · '+step:'')+'</div><p>Ehhez a gyakorlathoz a leírás és az ábra később készül.</p><button id="infoClose" style="width:100%">Bezárás</button></div>';box.style.display='block';document.getElementById('infoClose').onclick=()=>{box.style.display='none'};return}
+  if(!inf){box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px"><div style="font-weight:800;font-size:17px">'+n+'</div><div class="note" style="text-align:left;margin-bottom:8px">'+(book?book+' · '+grp+' · '+step:'')+'</div><p>Nincs leírás.</p><button id="infoClose" style="width:100%">Bezárás</button></div>';box.style.display='block';document.getElementById('infoClose').onclick=()=>{box.style.display='none'};return}
   const lvlHtml=inf.levels?'<div style="color:#22c55e;font-weight:700;text-align:center;margin:10px 0"><div>Gyakorlatszámok:</div><br>'+inf.levels.split(' · ').map(x=>'<div>- '+x+'</div>').join('')+'<br>'+'</div>':'';
   box.innerHTML='<div style="background:#0b1020;border:1px solid #334;border-radius:10px;padding:12px;position:relative">'
    +'<div style="font-weight:800;font-size:17px;">'+n+'</div>'
@@ -283,7 +283,7 @@ function render(){
    const u=document.getElementById('unitSel').value;
    if(u==='p'){document.getElementById('rep1').value=Math.floor(sec/60);document.getElementById('rep2').value=sec%60}
    else if(u==='mp'){document.getElementById('rep1').value=sec}
-   btn.textContent='⏱ Időmérés indítása';btn.style.background='#243155';btn.style.color='#e8ecf5';disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+   btn.textContent='⏱ Indítás';btn.style.background='#243155';btn.style.color='#e8ecf5';disp.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
    if(sec>0)document.getElementById('saveEx').click();
   }else{tStart=Date.now();reqWake();btn.textContent='⏹ Leállítás';btn.style.background='#fb923c';btn.style.color='#0b1020';
    let lastBeep=-6,lastMin=0;const beep=()=>{try{const AC=window.AudioContext||window.webkitAudioContext;const ctx=beep.ctx||(beep.ctx=new AC());const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1568;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(1.2,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);o.start();o.stop(ctx.currentTime+0.25)}catch(e){}};
@@ -302,7 +302,7 @@ function render(){
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   const su=nextUnit||(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
   const pe=name?prevEntries(name,''):null;
-  document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'<span style="display:inline-block;width:42px">1/'+(i+1)+'</span><span style="display:inline-block;width:68px">'+(g.side||'–')+':</span>':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény ehhez a gyakorlathoz.</div>';
+  document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'<span style="display:inline-block;width:42px">1/'+(i+1)+'</span><span style="display:inline-block;width:68px">'+(g.side||'–')+':</span>':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' - ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
   document.getElementById('rep2').style.display='none';document.getElementById('timerRow').style.display=u==='mp'?'flex':'none';
