@@ -107,7 +107,7 @@ function render(){
   let h='<div class="frame"><h2 style="text-align:center">Progresszió</h2>';
   if(!names.length)h+='<div class="prev">Még nincs gyakorlat.</div>';
   else{
-   h+='<select id="progSel" style="width:100%">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><div id="chartBox" style="overflow:auto;margin-top:10px;height:240px;touch-action:pan-x pan-y"></div><div id="progRows"></div>';
+   h+='<select id="progSel" style="width:100%">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select><div id="chartBox" style="overflow:hidden;margin-top:10px;height:300px;touch-action:none;user-select:none;-webkit-user-select:none"></div><div class="note" style="margin-top:6px">Két ujjal nagyítható · húzással mozgatható · dupla koppintás: visszaállítás</div>';
   }
   h+='<button class="primary" id="backBtn2">Vissza</button></div>';
   app.innerHTML=h;
@@ -125,24 +125,88 @@ function render(){
      }
     }));
     const pts=Object.values(byDay).sort((a,b)=>a.d-b.d).map(x=>({d:x.d,total:Math.round(x.vals.reduce((a,b)=>a+b,0)/x.vals.length*Math.sqrt(x.vals.length)*10)/10,sets:x.sets,unit:x.unit,sides:x.sides}));
-    const W=Math.max(560,pts.length*100),H=240,P=36;
-    const max=Math.max(...pts.map(x=>x.total),1);
-    const X=i=>P+i*(W-2*P)/Math.max(pts.length-1,1);
-    const Y=v=>H-P-(v/max)*(H-2*P);
-    let svg='<svg width="'+W+'" height="'+H+'" style="display:block">';
-    svg+='<line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-P)+'" y2="'+(H-P)+'" stroke="#334"/>';
-    if(pts.length>1)svg+='<polyline fill="none" stroke="#22c55e" stroke-width="3" points="'+pts.map((x,i)=>X(i)+','+Y(x.total)).join(' ')+'"/>';
-    pts.forEach((x,i)=>{
-     svg+='<circle cx="'+X(i)+'" cy="'+Y(x.total)+'" r="5" fill="#22c55e"/>';
-     svg+='<text x="'+X(i)+'" y="'+(Y(x.total)-10)+'" fill="#e8ecf5" font-size="14" text-anchor="middle" font-weight="bold">'+x.total+'</text>';
-     svg+='<text x="'+X(i)+'" y="'+(H-12)+'" fill="#9aa7c2" font-size="12" text-anchor="middle">'+new Date(x.d).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'</text>';
-    });
-    svg+='</svg>';
-    const cb=document.getElementById('chartBox');cb.innerHTML=svg;
-    let pinchD=0,pinchW=W;
-    cb.ontouchstart=e=>{if(e.touches.length===2){pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchW=cb.querySelector('svg').getAttribute('width')*1}};
-    cb.ontouchmove=e=>{if(e.touches.length===2&&pinchD){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const nw=Math.max(300,Math.min(4000,pinchW*d/pinchD));const svgEl=cb.querySelector('svg');svgEl.setAttribute('width',nw);svgEl.setAttribute('height',H*nw/W)}};
-    document.getElementById('progRows').innerHTML=pts.map(x=>'<div style="padding:6px 0"><b>'+fmtD(x.d)+'</b><br>'+(Object.keys(x.sides).length?Object.keys(x.sides).map((sd,i)=>'<span style="display:inline-block;width:150px">1/'+(i+1)+' '+sd+':</span>'+x.sides[sd].join(' - ')+' '+x.unit).join('<br>'):x.sets.join(' - ')+' '+x.unit)+'</div>').join('');
+    const cb=document.getElementById('chartBox');
+    const PAD=28;
+    let scale=1,offset=0;
+    const pointers=new Map();
+    let pinch=null,lastTap=0,lastTapX=0,moved=false;
+    const chartW=()=>Math.max(280,cb.clientWidth||320);
+    const chartH=()=>Math.max(260,Math.min(340,Math.round((window.innerHeight||600)*.42)));
+    const clampOffset=()=>{const plotW=chartW()-2*PAD;offset=plotW*scale<=plotW?0:Math.min(0,Math.max(plotW-plotW*scale,offset))};
+    const fmtShort=d=>{const x=new Date(d);return String(x.getMonth()+1).padStart(2,'0')+'.'+String(x.getDate()).padStart(2,'0')+'.'};
+    const labelSet=(spacing,minGap)=>{
+     if(pts.length<=2)return new Set(pts.map((_,i)=>i));
+     const maxLabels=Math.floor(spacing*(pts.length-1)/minGap)+1;
+     if(maxLabels>=pts.length)return new Set(pts.map((_,i)=>i));
+     const idx=[];
+     for(let i=0;i<maxLabels;i++)idx.push(Math.round(i*(pts.length-1)/(maxLabels-1)));
+     return new Set(idx);
+    };
+    const paint=()=>{
+     const W=chartW(),H=chartH(),top=34,bottom=42,plotW=W-2*PAD,plotH=H-top-bottom;
+     cb.style.height=H+'px';clampOffset();
+     const vals=pts.map(x=>x.total),minV=Math.min(...vals),maxV=Math.max(...vals);
+     let lo=minV,hi=maxV;const range=hi-lo;
+     if(range>0){lo-=range*.18;hi+=range*.18}else{const pad=Math.max(1,Math.abs(hi)*.12);lo-=pad;hi+=pad}
+     const X=i=>PAD+offset+(pts.length===1?plotW/2:i*plotW/(pts.length-1)*scale);
+     const Y=v=>top+(hi-v)/(hi-lo)*plotH;
+     const spacing=pts.length>1?plotW*scale/(pts.length-1):plotW;
+     const valLabels=labelSet(spacing,34),dateLabels=labelSet(spacing,46);
+     let svg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="display:block" role="img" aria-label="Progresszió diagram">';
+     [top,top+plotH/2,H-bottom].forEach(y=>{svg+='<line x1="'+PAD+'" y1="'+y+'" x2="'+(W-PAD)+'" y2="'+y+'" stroke="#334" stroke-width="1"/>'});
+     if(pts.length>1)svg+='<polyline fill="none" stroke="#22c55e" stroke-width="3" points="'+pts.map((x,i)=>X(i).toFixed(1)+','+Y(x.total).toFixed(1)).join(' ')+'"/>';
+     pts.forEach((x,i)=>{
+      const px=X(i),py=Y(x.total),anchor=px<42?'start':(px>W-42?'end':'middle');
+      if(dateLabels.has(i))svg+='<line x1="'+px+'" y1="'+(H-bottom)+'" x2="'+px+'" y2="'+(H-bottom+6)+'" stroke="#9aa7c2"/>';
+      svg+='<circle class="progPoint" data-i="'+i+'" cx="'+px+'" cy="'+py+'" r="'+(pts.length>40?3.5:5)+'" fill="#22c55e"/>';
+      if(valLabels.has(i))svg+='<text class="progVal" data-i="'+i+'" x="'+px+'" y="'+Math.max(16,py-11)+'" fill="#e8ecf5" font-size="14" text-anchor="'+anchor+'" font-weight="bold">'+x.total+'</text>';
+      if(dateLabels.has(i))svg+='<text class="progDate" data-i="'+i+'" x="'+px+'" y="'+(H-14)+'" fill="#9aa7c2" font-size="12" text-anchor="'+anchor+'">'+fmtShort(x.d)+'</text>';
+     });
+     svg+='</svg>';cb.innerHTML=svg;
+    };
+    const zoomAt=(clientX,factor)=>{
+     const rect=cb.getBoundingClientRect(),x=clientX-rect.left,old=scale;
+     scale=Math.max(1,Math.min(24,scale*factor));
+     if(scale!==old){const base=(x-PAD-offset)/old;offset=x-PAD-base*scale;clampOffset();paint()}
+    };
+    cb.onpointerdown=e=>{
+     if(cb.setPointerCapture)try{cb.setPointerCapture(e.pointerId)}catch(err){}
+     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});moved=false;
+     if(pointers.size===2){const a=[...pointers.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,offset,cx:(a[0].x+a[1].x)/2};moved=true}
+    };
+    cb.onpointermove=e=>{
+     if(!pointers.has(e.pointerId))return;
+     const prev=pointers.get(e.pointerId);
+     pointers.set(e.pointerId,{...prev,x:e.clientX,y:e.clientY});
+     if(Math.hypot(e.clientX-prev.sx,e.clientY-prev.sy)>8)moved=true;
+     if(pointers.size===2&&pinch){
+      e.preventDefault();
+      const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2;
+      if(d>0&&pinch.d>0){
+       const rect=cb.getBoundingClientRect(),x0=pinch.cx-rect.left,x1=cx-rect.left;
+       scale=Math.max(1,Math.min(24,pinch.scale*d/pinch.d));
+       const base=(x0-PAD-pinch.offset)/pinch.scale;
+       offset=x1-PAD-base*scale;clampOffset();paint();
+      }
+     }else if(pointers.size===1&&scale>1){
+      offset+=e.clientX-prev.x;clampOffset();paint();
+     }
+    };
+    const endPointer=e=>{
+     const wasOne=pointers.size===1;
+     pointers.delete(e.pointerId);
+     if(pointers.size<2)pinch=null;
+     if(wasOne&&!moved){
+      const now=Date.now();
+      if(now-lastTap<350&&Math.abs(e.clientX-lastTapX)<40){scale=1;offset=0;paint();lastTap=0}
+      else{lastTap=now;lastTapX=e.clientX}
+     }
+    };
+    cb.onpointerup=endPointer;cb.onpointercancel=endPointer;
+    cb.ondblclick=()=>{scale=1;offset=0;paint()};
+    cb.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.deltaY<0?1.15:1/1.15)};
+    window.onresize=()=>{if(view==='prog'&&document.getElementById('chartBox')===cb){clampOffset();paint()}};
+    paint();
    };
    sel.onchange=draw;draw();
   }
@@ -220,7 +284,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v99</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v100</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
