@@ -284,7 +284,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v100</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v101</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -431,11 +431,12 @@ window.deleteEntry=function(wi,idx,btn){
  const old=document.getElementById('xmenu');if(old)old.remove();
  const m=document.createElement('div');m.id='xmenu';
  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:99';
- m.innerHTML='<div style="background:#243155;padding:20px;border-radius:14px;width:85%;max-width:340px"><div style="margin-bottom:12px">'+ex.name+': '+ex.sets.join(' - ')+' '+ex.unit+'</div><input id="xval" value="'+ex.sets.join(',')+'" style="width:100%;padding:10px;margin-bottom:12px"><div style="display:flex;gap:8px"><button id="xok" style="flex:1">OK</button><button id="xcancel" style="flex:1">Mégse</button><button id="xdel" style="flex:1;color:#ff3b30">Törlés</button></div></div>';
+ const sideOpts=['','Jobb','Bal'].map(sd=>'<option value="'+sd+'"'+((ex.side||'')===sd?' selected':'')+'>'+(sd||'– oldal')+'</option>').join('');
+ m.innerHTML='<div style="background:#243155;padding:20px;border-radius:14px;width:85%;max-width:340px"><div style="margin-bottom:12px">'+ex.name+(ex.side?' ('+ex.side+')':'')+': '+ex.sets.join(' - ')+' '+ex.unit+'</div><input id="xval" value="'+ex.sets.join(',')+'" style="width:100%;padding:10px;margin-bottom:12px;box-sizing:border-box"><select id="xside" title="Oldal" style="width:100%;padding:10px;margin-bottom:12px;box-sizing:border-box">'+sideOpts+'</select><div style="display:flex;gap:8px"><button id="xok" style="flex:1">OK</button><button id="xcancel" style="flex:1">Mégse</button><button id="xdel" style="flex:1;color:#ff3b30">Törlés</button></div></div>';
  document.body.appendChild(m);
  document.getElementById('xcancel').onclick=()=>m.remove();
  document.getElementById('xdel').onclick=()=>{(wi===-1?S.current:S.workouts[wi]).exercises.splice(idx,1);save();m.remove();render()};
- document.getElementById('xok').onclick=()=>{const v=document.getElementById('xval').value;ex.sets=v.split(',').map(x=>parseFloat(x)).filter(x=>!isNaN(x));save();m.remove();render()};
+ document.getElementById('xok').onclick=()=>{const v=document.getElementById('xval').value;ex.sets=v.split(',').map(x=>parseFloat(x)).filter(x=>!isNaN(x));ex.side=document.getElementById('xside').value;save();m.remove();render()};
 };
 window.endWorkout=function(){
  if(!confirm('Biztosan lezárod az edzést?'))return;
