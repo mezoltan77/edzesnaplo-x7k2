@@ -284,7 +284,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v101</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v102</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -412,8 +412,9 @@ function render(){
   const sets=[unit0==='p'?rv1*60+rv2:rv1].filter(v=>v>0);
   if(!sets.length){alert('Írj be legalább egy sorozatot.');return}
   const unit=document.getElementById('unitSel').value; S.units[name]=unit;S.lastUnit=unit;
-  S.current.exercises.push({name,sets,unit,side:document.getElementById('sideSel').value});
-  S.usage[name]=(S.usage[name]||0)+1;S.last=name;nextSide=null;nextUnit=null;
+  const savedSide=document.getElementById('sideSel').value;
+  S.current.exercises.push({name,sets,unit,side:savedSide});
+  S.usage[name]=(S.usage[name]||0)+1;S.last=name;nextSide=savedSide==='Jobb'?'Bal':savedSide==='Bal'?'Jobb':null;nextUnit=null;
   save();render();
  };
  document.querySelectorAll('.todayPick').forEach(el=>el.onclick=e=>{
