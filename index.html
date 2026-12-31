@@ -100,6 +100,37 @@ function groupedRows(exercises,workoutIdx,reverse,currentName){
  });
  return h;
 }
+function exerciseDayScore(exercises,name){
+ const vals=exercises.filter(e=>e.name===name).flatMap(e=>e.sets);
+ if(!vals.length)return 0;
+ return vals.reduce((a,b)=>a+b,0)/vals.length*Math.sqrt(vals.length);
+}
+function dayIndex(exercises,best){
+ const names=[...new Set(exercises.map(e=>e.name))];
+ const ratios=[];
+ names.forEach(name=>{
+  const b=best[name];
+  if(b>0){const sc=exerciseDayScore(exercises,name);if(sc>0)ratios.push(sc/b*100)}
+ });
+ if(!ratios.length)return null;
+ return {index:ratios.reduce((a,b)=>a+b,0)/ratios.length,count:ratios.length};
+}
+function bestScores(workouts){
+ const best={};
+ workouts.forEach(w=>{
+  [...new Set(w.exercises.map(e=>e.name))].forEach(name=>{
+   const sc=exerciseDayScore(w.exercises,name);
+   if(sc>(best[name]||0))best[name]=sc;
+  });
+ });
+ return best;
+}
+function fmtIndex(di){
+ if(!di)return 'Napi index: –';
+ const v=di.index.toFixed(1).replace('.',',');
+ const cls=di.index>=100?'pos':di.index<90?'neg':'';
+ return 'Napi index: <span class="'+cls+'">'+v+'</span> ('+di.count+' gyakorlat)';
+}
 function render(){
  const app=document.getElementById('app');
  if(view==='prog'){
@@ -265,9 +296,11 @@ function render(){
  if(view==='list'){
   let h='<div class="frame"><h2 style="text-align:center;font-size:26px">Előzmények</h2><button class="primary" id="backBtn" style="margin-bottom:12px">Vissza</button>';
   if(!S.workouts.length)h+='<div class="prev">Még nincs edzés.</div>';
+  const dayIdx=[];{const best={};S.workouts.forEach(w=>{dayIdx.push(dayIndex(w.exercises,best));[...new Set(w.exercises.map(e=>e.name))].forEach(name=>{const sc=exerciseDayScore(w.exercises,name);if(sc>(best[name]||0))best[name]=sc})})}
   [...S.workouts].map((w,i)=>[w,i]).reverse().forEach(([w,i])=>{
    const mins=w.end?Math.round((w.end-w.start)/60000):0;
    h+='<div class="row"><span><b>'+fmtD(w.start)+'</b></span><span>'+fmtT(w.start)+'–'+(w.end?fmtT(w.end):'')+' · '+mins+' perc</span></div>';
+   h+='<div style="font-size:15px;font-weight:700;padding:2px 0 4px">'+fmtIndex(dayIdx[i])+'</div>';
    h+=groupedRows(w.exercises,i);
    h+='<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px;padding-bottom:8px;border-bottom:1px solid #334">'+(w.locked?'<span style="color:#9aa7c2;font-size:14px">Lezárva</span>':'<span style="display:flex;gap:8px"><button data-resume="'+i+'" style="padding:5px 10px;font-size:14px">Folytatás</button><button data-lock="'+i+'" style="padding:5px 10px;font-size:14px">Lezárás</button></span>')+'<button data-del="'+i+'" style="color:#fb923c;padding:5px 10px;font-size:14px">Törlés</button></div>';
   });
@@ -284,7 +317,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v102</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló v103</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -314,7 +347,7 @@ function render(){
  h+='<button class="primary" id="saveEx">Mentés</button></div>';
  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Progresszió</h2><div id="progBox"></div></div>';
  if(S.current.exercises.length){
-  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2><div class="note">Kattints egy gyakorlatra, hogy aktuális legyen.</div>';
+  h+='<div class="frame"><h2 style="color:#fff;text-align:center">Mai edzés eddig</h2><div class="note">Kattints egy gyakorlatra, hogy aktuális legyen.</div><div style="text-align:center;font-size:16px;font-weight:800;padding:4px 0 6px">'+fmtIndex(dayIndex(S.current.exercises,bestScores(S.workouts)))+'</div>';
   h+=groupedRows(S.current.exercises,-1,true,curEx);
   h+='</div>';
  }
