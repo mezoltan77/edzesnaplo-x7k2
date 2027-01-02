@@ -317,7 +317,7 @@ function render(){
   return;
  }
  if(!S.current){
-  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló 1.04</div>';
+  let h='<div class="frame"><button class="big" id="startBtn">Kezdjük az edzést!</button><button class="big" id="planBtn" style="margin-top:12px">Kezdjük az edzéstervet!</button></div>'+BTNS+'<div style="text-align:center;color:#9aa7c2;font-size:12px;margin-top:14px">Edzésnapló 1.05</div>';
   app.innerHTML=h;
   document.getElementById('startBtn').onclick=()=>{S.current={start:Date.now(),end:null,exercises:[]};save();render()};
   document.getElementById('planBtn').onclick=()=>{view='plans';render()};
@@ -406,7 +406,9 @@ function render(){
   const prev=name?prevOf(name,document.getElementById('sideSel').value):null;
   const su=nextUnit||(name&&S.units[name])||S.lastUnit||'db';document.getElementById('unitSel').value=su==='p'?'mp':su;
   const pe=name?prevEntries(name,''):null;
-  document.getElementById('progBox').innerHTML=pe?(()=>{const sides=[];pe.list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});const head='<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+pe.list[0].name+':</div>';const rows=sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'<span style="display:inline-block;width:42px">1/'+(i+1)+'</span><span style="display:inline-block;width:68px">'+(g.side||'–')+':</span>':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('');return head+rows+'<div class="note">'+new Date(pe.date).toLocaleDateString('hu-HU')+'</div>'})():'<div class="note">Nincs előzmény.</div>';
+  const today=name&&S.current?S.current.exercises.filter(e=>e.name===name):[];
+  const fmtRows=list=>{const sides=[];list.forEach(e=>{const sd=e.side||'';let g=sides.find(x=>x.side===sd);if(!g){g={side:sd,vals:[],unit:e.unit};sides.push(g)}g.vals.push(...e.sets)});return sides.map((g,i)=>'<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+(sides.length>1||g.side?'<span style="display:inline-block;width:42px">1/'+(i+1)+'</span><span style="display:inline-block;width:68px">'+(g.side||'–')+':</span>':'')+g.vals.join(' - ')+' '+g.unit+'</div>').join('')};
+  document.getElementById('progBox').innerHTML=name?('<div style="color:#22c55e;font-weight:700;padding:3px 0;line-height:1.35">'+name+'</div><div class="note">legutóbbi:'+(pe?' ('+new Date(pe.date).toLocaleDateString('hu-HU')+')':'')+'</div>'+(pe?fmtRows(pe.list):'<div class="note">nincs előzmény</div>')+'<div class="note">mai:</div>'+(today.length?fmtRows(today):'<div class="note">–</div>')):'<div class="note">Nincs előzmény.</div>';
   document.getElementById('prevBox').innerHTML=prev?('Előző alkalom ('+new Date(prev.date).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+'): <b>'+prev.sets.join(' - ')+'</b> · összesen '+prev.sets.reduce((a,b)=>a+b,0)):'Előző alkalom: nincs adat';
   const u=document.getElementById('unitSel').value;
   document.getElementById('rep2').style.display='none';document.getElementById('timerRow').style.display=u==='mp'?'flex':'none';
